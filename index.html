@@ -3728,14 +3728,42 @@
       showToast("Google Drive scollegato");
     }
 
-    async function findGDriveBackupFile() {
-      const q = encodeURIComponent(`name='${GDRIVE_BACKUP_FILENAME}' and trashed=false`);
-      const res = await fetch(`https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${q}&fields=files(id,name,modifiedTime)`, {
-        headers: { Authorization: `Bearer ${gdriveAccessToken}` }
+    async function uploadGDriveBackup() {
+      const payload = JSON.stringify(state);
+      const metadata = {
+        name: GDRIVE_BACKUP_FILENAME,
+        mimeType: "application/json"
+      };
+      if (!gdriveFileId) {
+        metadata.parents = ["appDataFolder"];
+      }
+
+      const boundary = "-------gymTrackerBoundary" + Date.now();
+      const body =
+        `--${boundary}\r\n` +
+        `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
+        `${JSON.stringify(metadata)}\r\n` +
+        `--${boundary}\r\n` +
+        `Content-Type: application/json\r\n\r\n` +
+        `${payload}\r\n` +
+        `--${boundary}--`;
+
+      const url = gdriveFileId
+        ? `https://www.googleapis.com/upload/drive/v3/files/${gdriveFileId}?uploadType=multipart&fields=id,modifiedTime`
+        : `https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,modifiedTime`;
+
+      const res = await fetch(url, {
+        method: gdriveFileId ? "PATCH" : "POST",
+        headers: {
+          Authorization: `Bearer ${gdriveAccessToken}`,
+          "Content-Type": `multipart/related; boundary=${boundary}`
+        },
+        body
       });
-      if (!res.ok) throw new Error("Drive list error " + res.status);
+      if (!res.ok) throw new Error("Drive upload error " + res.status);
       const data = await res.json();
-      return (data.files && data.files.length > 0) ? data.files[0] : null;
+      gdriveFileId = data.id;
+      return data;
     }
 
     async function downloadGDriveBackup(fileId) {
