@@ -1,0 +1,17 @@
+{
+  "name": "Gym & Run Tracker",
+  "short_name": "GymTracker",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M128 296 L216 208 L272 264 L384 152' fill='none' stroke='%2338bdf8' stroke-width='26' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='384' cy='152' r='22' fill='%2310b981'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
