@@ -3,12 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Gym Tracker — Dashboard Atleta</title>
+  <title>Gym Tracker</title>
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Gym Tracker" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMiIgZmlsbD0iIzBmMTcyYSIvPgogIDxyZWN0IHg9IjI0IiB5PSIyNCIgd2lkdGg9IjQ2NCIgaGVpZ2h0PSI0NjQiIHJ4PSI5MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDI4NGM3IiBzdHJva2Utd2lkdGg9IjEwIi8+CiAgPHBhdGggZD0iTTEyOCAyOTYgTDIxNiAyMDggTDI3MiAyNjQgTDM4NCAxNTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzM4YmRmOCIgc3Ryb2tlLXdpZHRoPSIyNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPGNpcmNsZSBjeD0iMzg0IiBjeT0iMTUyIiByPSIyMiIgZmlsbD0iIzEwYjk4MSIvPgogIDxyZWN0IHg9IjEyOCIgeT0iMzQ0IiB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI0IiByeD0iMTIiIGZpbGw9IiMzMzQxNTUiLz4KICA8cmVjdCB4PSIxMjgiIHk9IjM0NCIgd2lkdGg9IjE3NiIgaGVpZ2h0PSIyNCIgcng9IjEyIiBmaWxsPSIjMDI4NGM3Ii8+Cjwvc3ZnPg==" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <meta name="mobile-web-app-capable" content="yes" />
   <style>
     *, *::before, *::after {
@@ -1304,10 +1306,15 @@
         </div>
       </div>
 
-      <!-- Tema -->
+      <!-- Tema & Versione -->
       <div class="card">
-        <div class="section-kicker">Aspetto</div>
-        <div class="card-title">Tema</div>
+        <div class="card-header-row">
+          <div>
+            <div class="section-kicker">Aspetto</div>
+            <div class="card-title">Tema</div>
+          </div>
+          <span id="appVersionBadge" class="badge-progress">v1.2.0</span>
+        </div>
         <div class="backup-row">
           <button type="button" id="themeBtn-night" class="btn-sm" onclick="setTheme('night')">Notte (Default)</button>
           <button type="button" id="themeBtn-steel" class="btn-sm" onclick="setTheme('steel')">Nero & Verde Acido</button>
@@ -1558,6 +1565,7 @@
   </div>
 
   <script>
+    const APP_VERSION = "v1.2.0";
     const STORAGE_KEY_V3 = "gym_tracker_dashboard_v3_clean";
     const LEGACY_KEY_V2 = "gym_tracker_proporzioni_v2";
 
@@ -1567,26 +1575,8 @@
         name: "Giorno A",
         subtitle: "Sessione 1",
         exercises: [
-          {
-            id: "a_ex1",
-            muscle: "Distretto A1",
-            name: "Esercizio Principale A1",
-            sets: 3,
-            repsTarget: "8-10",
-            restSec: 90,
-            rir: "2",
-            note: ""
-          },
-          {
-            id: "a_ex2",
-            muscle: "Distretto A2",
-            name: "Complementare A2",
-            sets: 3,
-            repsTarget: "10-12",
-            restSec: 75,
-            rir: "1-2",
-            note: ""
-          }
+          { id: "a_ex1", muscle: "Distretto A1", name: "Esercizio Principale A1", sets: 3, repsTarget: "8-10", restSec: 90, rir: "2", note: "" },
+          { id: "a_ex2", muscle: "Distretto A2", name: "Complementare A2", sets: 3, repsTarget: "10-12", restSec: 75, rir: "1-2", note: "" }
         ]
       },
       {
@@ -1594,26 +1584,8 @@
         name: "Giorno B",
         subtitle: "Sessione 2",
         exercises: [
-          {
-            id: "b_ex1",
-            muscle: "Distretto B1",
-            name: "Esercizio Principale B1",
-            sets: 3,
-            repsTarget: "8-10",
-            restSec: 90,
-            rir: "2",
-            note: ""
-          },
-          {
-            id: "b_ex2",
-            muscle: "Distretto B2",
-            name: "Complementare B2",
-            sets: 3,
-            repsTarget: "10-12",
-            restSec: 75,
-            rir: "1-2",
-            note: ""
-          }
+          { id: "b_ex1", muscle: "Distretto B1", name: "Esercizio Principale B1", sets: 3, repsTarget: "8-10", restSec: 90, rir: "2", note: "" },
+          { id: "b_ex2", muscle: "Distretto B2", name: "Complementare B2", sets: 3, repsTarget: "10-12", restSec: 75, rir: "1-2", note: "" }
         ]
       }
     ];
@@ -1622,6 +1594,8 @@
       const progId = "prog_clean_" + Date.now();
       return {
         updatedAt: new Date().toISOString(),
+        lastSyncedAt: null,
+        pendingSync: false,
         profile: {
           name: "Atleta",
           weight: "",
@@ -1650,12 +1624,7 @@
             currentWeek: 1,
             currentDayId: "day_a",
             days: [
-              {
-                id: "day_a",
-                name: "Giorno A",
-                subtitle: "",
-                exercises: []
-              }
+              { id: "day_a", name: "Giorno A", subtitle: "", exercises: [] }
             ],
             logs: {},
             notes: {}
@@ -1665,14 +1634,13 @@
     }
 
     let state = loadState();
-    let activeView = "dashboard"; // "dashboard" | "workout" | "goalCalendar" | "charts" | "weightHistory"
+    let activeView = "dashboard";
     let viewingProgramId = null;
     let editMode = false;
     let calYear = new Date().getFullYear();
     let calMonth = new Date().getMonth();
     let selectedCalIso = null;
 
-    // Timer state
     let timerSeconds = 90;
     let timerInterval = null;
     let timerRunning = false;
@@ -1700,6 +1668,8 @@
             if (!Array.isArray(parsed.profile.customFields)) parsed.profile.customFields = [];
             if (!parsed.goal || typeof parsed.goal !== "object") parsed.goal = { title: "", targetDate: "", targetValue: "", startValue: "" };
             if (!Array.isArray(parsed.weightLogs)) parsed.weightLogs = [];
+            if (parsed.lastSyncedAt === undefined) parsed.lastSyncedAt = null;
+            if (parsed.pendingSync === undefined) parsed.pendingSync = false;
             return parsed;
           }
         }
@@ -1718,23 +1688,18 @@
       }
       if (typeof state.profile.avatar !== "string") state.profile.avatar = "";
       if (!state.theme) state.theme = "night";
-      if (!Array.isArray(state.profile.customFields)) {
-        state.profile.customFields = [];
-      }
-      if (!state.goal || typeof state.goal !== "object") {
-        state.goal = { title: "", targetDate: "", targetValue: "", startValue: "" };
-      }
-      if (!Array.isArray(state.weightLogs)) {
-        state.weightLogs = [];
-      }
+      if (!Array.isArray(state.profile.customFields)) state.profile.customFields = [];
+      if (!state.goal || typeof state.goal !== "object") state.goal = { title: "", targetDate: "", targetValue: "", startValue: "" };
+      if (!Array.isArray(state.weightLogs)) state.weightLogs = [];
       if (!state.sessionDates || typeof state.sessionDates !== "object") state.sessionDates = {};
-      if (!Array.isArray(state.programs)) {
-        state.programs = [];
-      }
+      if (!Array.isArray(state.programs)) state.programs = [];
+      if (state.lastSyncedAt === undefined) state.lastSyncedAt = null;
+      if (state.pendingSync === undefined) state.pendingSync = false;
     }
 
     function touchUpdatedAt() {
       state.updatedAt = new Date().toISOString();
+      state.pendingSync = true;
     }
 
     function saveState() {
@@ -1887,11 +1852,8 @@
 
     function openActiveWorkoutFromDash() {
       const act = getActiveProgram();
-      if (act) {
-        openProgramWorkout(act.id);
-      } else {
-        showToast("Crea o seleziona prima una scheda");
-      }
+      if (act) openProgramWorkout(act.id);
+      else showToast("Crea o seleziona prima una scheda");
     }
 
     function openGoalCalendarView() {
@@ -2112,9 +2074,7 @@
       rows.forEach(r => {
         const lbl = (r.querySelector(".custom-lbl-input")?.value || "").trim();
         const val = (r.querySelector(".custom-val-input")?.value || "").trim();
-        if (lbl || val) {
-          out.push({ label: lbl || "Campo extra", value: val });
-        }
+        if (lbl || val) out.push({ label: lbl || "Campo extra", value: val });
       });
       return out;
     }
@@ -2148,18 +2108,24 @@
 
     function saveProfile() {
       ensureStateExtensions();
-      const weightStr = document.getElementById("profInputWeight").value.trim();
+      const weightStr = document.getElementById("profInputWeight").value.trim().replace(",", ".");
       state.profile.name = document.getElementById("profInputName").value.trim() || "Atleta";
-      state.profile.weight = weightStr;
       state.profile.focus = document.getElementById("profInputFocus").value.trim();
       state.profile.sport = document.getElementById("profInputSport").value.trim();
       state.profile.notes = document.getElementById("profInputNotes").value.trim();
       state.profile.customFields = collectCustomProfileFieldsFromForm();
       state.profile.avatar = draftAvatar || "";
 
-      const parsedW = parseFloat(weightStr.replace(",", "."));
-      if (!isNaN(parsedW) && parsedW > 0) {
-        upsertWeightForDate(todayIso(), parsedW);
+      if (weightStr === "") {
+        // Campo svuotato: recupera l'ultimo log valido o mantieni vuoto senza NaN
+        const latest = getLatestWeightEntry();
+        state.profile.weight = latest ? String(latest.weight) : "";
+      } else {
+        const parsedW = parseFloat(weightStr);
+        if (!isNaN(parsedW) && parsedW > 20 && parsedW < 350) {
+          state.profile.weight = String(parsedW);
+          upsertWeightForDate(todayIso(), parsedW);
+        }
       }
 
       saveState();
@@ -2184,13 +2150,8 @@
 
     function changeCalMonth(delta) {
       calMonth += delta;
-      if (calMonth < 0) {
-        calMonth = 11;
-        calYear -= 1;
-      } else if (calMonth > 11) {
-        calMonth = 0;
-        calYear += 1;
-      }
+      if (calMonth < 0) { calMonth = 11; calYear -= 1; }
+      else if (calMonth > 11) { calMonth = 0; calYear += 1; }
       renderGoalCalendar();
     }
 
@@ -2206,22 +2167,16 @@
           Object.keys(dayLog).forEach(exId => {
             const sets = dayLog[exId] || [];
             const doneCount = sets.filter(s => s && s.done).length;
-            if (doneCount > 0 || sets.some(s => (s && (s.weight || s.reps)))) {
+            if (doneCount > 0 || sets.some(s => s && (s.weight || s.reps))) {
               hasAnySet = true;
               const exObj = (prog.days || []).flatMap(d => d.exercises || []).find(e => e.id === exId);
-              const exName = exObj ? exObj.name : exId;
-              summaryLines.push(`${exName}: ${doneCount}/${sets.length} serie`);
+              summaryLines.push(`${exObj ? exObj.name : exId}: ${doneCount}/${sets.length} serie`);
             }
           });
           if (hasAnySet) {
             const iso = prog.startDate ? parseItalianDateToIso(prog.startDate) : todayIso();
             if (!map[iso]) map[iso] = [];
-            map[iso].push({
-              program: prog.name,
-              sessionKey: sKey,
-              lines: summaryLines,
-              note: notes[sKey] || ""
-            });
+            map[iso].push({ program: prog.name, sessionKey: sKey, lines: summaryLines, note: notes[sKey] || "" });
           }
         });
       });
@@ -2247,24 +2202,14 @@
           if (!map[iso]) map[iso] = [];
           const already = map[iso].some(x => x.sessionKey === sKey && x.program === (rec.programName || (prog && prog.name)));
           if (!already) {
-            map[iso].push({
-              program: rec.programName || (prog ? prog.name : "Allenamento"),
-              sessionKey: sKey,
-              lines,
-              note
-            });
+            map[iso].push({ program: rec.programName || (prog ? prog.name : "Allenamento"), sessionKey: sKey, lines, note });
           }
         });
       });
 
       (state.weightLogs || []).forEach(w => {
         if (!map[w.date]) map[w.date] = [];
-        map[w.date].push({
-          program: "Peso corporeo",
-          sessionKey: "weight",
-          lines: [`Rilevazione peso: ${w.weight} kg`],
-          note: ""
-        });
+        map[w.date].push({ program: "Peso corporeo", sessionKey: "weight", lines: [`Rilevazione peso: ${w.weight} kg`], note: "" });
       });
 
       return map;
@@ -2274,9 +2219,7 @@
       if (!itDate || typeof itDate !== "string") return todayIso();
       if (itDate.includes("-")) return itDate.slice(0, 10);
       const parts = itDate.split("/");
-      if (parts.length === 3) {
-        return `${parts[2]}-${parts[1].padStart(2, "0")}-${parts[0].padStart(2, "0")}`;
-      }
+      if (parts.length === 3) return `${parts[2]}-${parts[1].padStart(2, "0")}-${parts[0].padStart(2, "0")}`;
       return todayIso();
     }
 
@@ -2343,11 +2286,8 @@
     function upsertWeightForDate(isoDate, numWeight) {
       ensureStateExtensions();
       const idx = state.weightLogs.findIndex(w => w.date === isoDate);
-      if (idx >= 0) {
-        state.weightLogs[idx].weight = numWeight;
-      } else {
-        state.weightLogs.push({ id: "wlog_" + Date.now(), date: isoDate, weight: numWeight });
-      }
+      if (idx >= 0) state.weightLogs[idx].weight = numWeight;
+      else state.weightLogs.push({ id: "wlog_" + Date.now(), date: isoDate, weight: numWeight });
       state.profile.weight = String(numWeight);
     }
 
@@ -2386,16 +2326,8 @@
       const dateVal = document.getElementById("weightLogDate").value;
       const rawWeight = document.getElementById("weightLogValue").value.trim();
       const numWeight = parseFloat(rawWeight.replace(",", "."));
-
-      if (!dateVal) {
-        showToast("Seleziona una data");
-        return;
-      }
-      if (isNaN(numWeight) || numWeight <= 20 || numWeight >= 350) {
-        showToast("Inserisci un peso valido in kg");
-        return;
-      }
-
+      if (!dateVal) { showToast("Seleziona una data"); return; }
+      if (isNaN(numWeight) || numWeight <= 20 || numWeight >= 350) { showToast("Inserisci un peso valido in kg"); return; }
       upsertWeightForDate(dateVal, numWeight);
       document.getElementById("weightLogValue").value = "";
       saveState();
@@ -2417,11 +2349,7 @@
       const sorted = getSortedWeightLogs();
       const latest = getLatestWeightEntry();
       document.getElementById("weightLatestBadge").textContent = latest ? `${latest.weight} kg` : "-- kg";
-
-      renderLineChart("weightChartSvg", sorted.map(item => ({
-        label: formatIsoDateShort(item.date),
-        value: item.weight
-      })), "#38bdf8");
+      renderLineChart("weightChartSvg", sorted.map(item => ({ label: formatIsoDateShort(item.date), value: item.weight })), "#38bdf8");
 
       const listEl = document.getElementById("weightHistoryList");
       listEl.innerHTML = "";
@@ -2429,7 +2357,6 @@
         listEl.innerHTML = `<div class="card-sub">Nessuna rilevazione salvata.</div>`;
         return;
       }
-
       [...sorted].reverse().forEach(entry => {
         const row = document.createElement("div");
         row.className = "weight-log-row";
@@ -2446,14 +2373,8 @@
     function renderLineChart(svgId, points, strokeColor) {
       const svg = document.getElementById(svgId);
       if (!svg) return;
-      const W = 360;
-      const H = 175;
-      const padL = 42;
-      const padR = 14;
-      const padT = 16;
-      const padB = 28;
-      const plotW = W - padL - padR;
-      const plotH = H - padT - padB;
+      const W = 360, H = 175, padL = 42, padR = 14, padT = 16, padB = 28;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
 
       if (!points || points.length === 0) {
         svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" fill="#94a3b8" font-size="12" text-anchor="middle">Nessun dato registrato</text>`;
@@ -2461,22 +2382,12 @@
       }
 
       const vals = points.map(p => Number(p.value) || 0);
-      let minV = Math.min(...vals);
-      let maxV = Math.max(...vals);
-      if (minV === maxV) {
-        minV = Math.max(0, minV - 1);
-        maxV = maxV + 1;
-      } else {
-        const margin = (maxV - minV) * 0.15;
-        minV = Math.max(0, minV - margin);
-        maxV = maxV + margin;
-      }
+      let minV = Math.min(...vals), maxV = Math.max(...vals);
+      if (minV === maxV) { minV = Math.max(0, minV - 1); maxV = maxV + 1; }
+      else { const m = (maxV - minV) * 0.15; minV = Math.max(0, minV - m); maxV = maxV + m; }
 
       const yFor = v => padT + plotH - ((v - minV) / (maxV - minV)) * plotH;
-      const xFor = i => {
-        if (points.length === 1) return padL + plotW / 2;
-        return padL + (i / (points.length - 1)) * plotW;
-      };
+      const xFor = i => points.length === 1 ? padL + plotW / 2 : padL + (i / (points.length - 1)) * plotW;
 
       let gridHtml = "";
       for (let g = 0; g <= 3; g++) {
@@ -2487,36 +2398,22 @@
         gridHtml += `<text x="${padL - 5}" y="${(yPos + 3).toFixed(1)}" fill="#94a3b8" font-size="9" text-anchor="end">${tickVal.toFixed(1)}</text>`;
       }
 
-      const coords = points.map((pt, i) => ({
-        x: xFor(i),
-        y: yFor(Number(pt.value) || 0),
-        label: pt.label
-      }));
-
+      const coords = points.map((pt, i) => ({ x: xFor(i), y: yFor(Number(pt.value) || 0), label: pt.label }));
       const pathD = coords.map((c, i) => `${i === 0 ? "M" : "L"}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
       let dotsHtml = "";
       coords.forEach((c, idx) => {
         dotsHtml += `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.5" fill="${strokeColor}" />`;
         const showLabel = coords.length <= 7 || idx === 0 || idx === coords.length - 1 || idx % Math.ceil(coords.length / 5) === 0;
-        if (showLabel) {
-          dotsHtml += `<text x="${c.x.toFixed(1)}" y="${H - 8}" fill="#94a3b8" font-size="9" text-anchor="middle">${escapeHtml(c.label)}</text>`;
-        }
+        if (showLabel) dotsHtml += `<text x="${c.x.toFixed(1)}" y="${H - 8}" fill="#94a3b8" font-size="9" text-anchor="middle">${escapeHtml(c.label)}</text>`;
       });
 
-      svg.innerHTML = `
-        ${gridHtml}
-        <path d="${pathD}" fill="none" stroke="${strokeColor}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-        ${dotsHtml}
-      `;
+      svg.innerHTML = `${gridHtml}<path d="${pathD}" fill="none" stroke="${strokeColor}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />${dotsHtml}`;
     }
 
     function computeSessionMetrics(prog, week, day) {
       const sKey = getSessionKey(week, day.id);
       const dayLogs = (prog.logs && prog.logs[sKey]) ? prog.logs[sKey] : {};
-      let volume = 0;
-      let maxLoad = 0;
-      let sumWeight = 0;
-      let weightCount = 0;
+      let volume = 0, maxLoad = 0, sumWeight = 0, weightCount = 0;
 
       (day.exercises || []).forEach(ex => {
         const sets = dayLogs[ex.id] || [];
@@ -2527,20 +2424,17 @@
             if (w > maxLoad) maxLoad = w;
             sumWeight += w;
             weightCount++;
-            if (!isNaN(r) && r > 0) {
-              volume += w * r;
-            }
+            if (!isNaN(r) && r > 0) volume += w * r;
           }
         });
       });
 
-      const intensity = weightCount > 0 ? (sumWeight / weightCount) : 0;
       return {
         label: `S${week} ${day.name.replace("Giorno ", "G")}`,
         volume: Math.round(volume),
         maxLoad: Number(maxLoad.toFixed(1)),
-        intensity: Number(intensity.toFixed(1)),
-        hasData: volume > 0 || maxLoad > 0 || intensity > 0
+        intensity: weightCount > 0 ? Number((sumWeight / weightCount).toFixed(1)) : 0,
+        hasData: volume > 0 || maxLoad > 0 || weightCount > 0
       };
     }
 
@@ -2550,15 +2444,8 @@
       const svg = document.getElementById(svgId);
       const legend = document.getElementById(legendId);
       if (!svg) return;
-
-      const W = 360;
-      const H = 175;
-      const padL = 42;
-      const padR = 14;
-      const padT = 16;
-      const padB = 28;
-      const plotW = W - padL - padR;
-      const plotH = H - padT - padB;
+      const W = 360, H = 175, padL = 42, padR = 14, padT = 16, padB = 28;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
 
       if (!daysList || daysList.length === 0 || weeksCount < 1) {
         svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" fill="#94a3b8" font-size="12" text-anchor="middle">Nessun dato registrato</text>`;
@@ -2566,11 +2453,12 @@
         return;
       }
 
+      const baseProg = getActiveProgram() || state.programs[0];
       const seriesPerDay = daysList.map((day, dIdx) => {
         const color = DAY_PALETTE[dIdx % DAY_PALETTE.length];
         const pts = [];
         for (let w = 1; w <= weeksCount; w++) {
-          const m = computeSessionMetrics(getActiveProgram() || state.programs[0], w, day);
+          const m = computeSessionMetrics(baseProg, w, day);
           pts.push({ week: w, label: `S${w}`, value: m[metricKey] || 0, hasData: m.hasData });
         }
         return { dayId: day.id, dayName: day.name, color, pts };
@@ -2583,22 +2471,12 @@
         return;
       }
 
-      let minV = Math.min(...allVals);
-      let maxV = Math.max(...allVals);
-      if (minV === maxV) {
-        minV = Math.max(0, minV - 1);
-        maxV = maxV + 1;
-      } else {
-        const margin = (maxV - minV) * 0.15;
-        minV = Math.max(0, minV - margin);
-        maxV = maxV + margin;
-      }
+      let minV = Math.min(...allVals), maxV = Math.max(...allVals);
+      if (minV === maxV) { minV = Math.max(0, minV - 1); maxV = maxV + 1; }
+      else { const m = (maxV - minV) * 0.15; minV = Math.max(0, minV - m); maxV = maxV + m; }
 
       const yFor = v => padT + plotH - ((v - minV) / (maxV - minV)) * plotH;
-      const xFor = i => {
-        if (weeksCount === 1) return padL + plotW / 2;
-        return padL + (i / (weeksCount - 1)) * plotW;
-      };
+      const xFor = i => weeksCount === 1 ? padL + plotW / 2 : padL + (i / (weeksCount - 1)) * plotW;
 
       let gridHtml = "";
       for (let g = 0; g <= 3; g++) {
@@ -2608,10 +2486,8 @@
         gridHtml += `<line x1="${padL}" y1="${yPos.toFixed(1)}" x2="${W - padR}" y2="${yPos.toFixed(1)}" stroke="#1e293b" stroke-width="1" />`;
         gridHtml += `<text x="${padL - 5}" y="${(yPos + 3).toFixed(1)}" fill="#94a3b8" font-size="9" text-anchor="end">${tickVal.toFixed(1)}</text>`;
       }
-
       for (let w = 1; w <= weeksCount; w++) {
-        const xPos = xFor(w - 1);
-        gridHtml += `<text x="${xPos.toFixed(1)}" y="${H - 8}" fill="#94a3b8" font-size="9" text-anchor="middle">S${w}</text>`;
+        gridHtml += `<text x="${xFor(w - 1).toFixed(1)}" y="${H - 8}" fill="#94a3b8" font-size="9" text-anchor="middle">S${w}</text>`;
       }
 
       let linesHtml = "";
@@ -2620,17 +2496,12 @@
         if (activePts.length === 0) return;
         const pathD = activePts.map((p, idx) => `${idx === 0 ? "M" : "L"}${xFor(p.week - 1).toFixed(1)},${yFor(p.value).toFixed(1)}`).join(" ");
         linesHtml += `<path d="${pathD}" fill="none" stroke="${s.color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />`;
-        activePts.forEach(p => {
-          linesHtml += `<circle cx="${xFor(p.week - 1).toFixed(1)}" cy="${yFor(p.value).toFixed(1)}" r="3.5" fill="${s.color}" />`;
-        });
+        activePts.forEach(p => { linesHtml += `<circle cx="${xFor(p.week - 1).toFixed(1)}" cy="${yFor(p.value).toFixed(1)}" r="3.5" fill="${s.color}" />`; });
       });
 
       svg.innerHTML = gridHtml + linesHtml;
-
       if (legend) {
-        legend.innerHTML = seriesPerDay.map(s => `
-          <span><span class="legend-dot" style="background:${s.color}"></span>${escapeHtml(s.dayName)}</span>
-        `).join("");
+        legend.innerHTML = seriesPerDay.map(s => `<span><span class="legend-dot" style="background:${s.color}"></span>${escapeHtml(s.dayName)}</span>`).join("");
       }
     }
 
@@ -2644,13 +2515,7 @@
         for (let w = dur; w >= 1; w--) {
           for (let d = 0; d < daysList.length; d++) {
             const m = computeSessionMetrics(prog, w, daysList[d]);
-            if (m.hasData) {
-              lastVol = m.volume;
-              lastLoad = m.maxLoad;
-              lastInt = m.intensity;
-              w = 0;
-              break;
-            }
+            if (m.hasData) { lastVol = m.volume; lastLoad = m.maxLoad; lastInt = m.intensity; w = 0; break; }
           }
         }
       }
@@ -2664,10 +2529,7 @@
       renderMultiLineChart("chartIntensitySvg", "chartIntensityLegend", daysList, dur, "intensity");
 
       const sortedW = getSortedWeightLogs();
-      renderLineChart("chartWeightDedicatedSvg", sortedW.map(w => ({
-        label: formatIsoDateShort(w.date),
-        value: w.weight
-      })), "#a78bfa");
+      renderLineChart("chartWeightDedicatedSvg", sortedW.map(w => ({ label: formatIsoDateShort(w.date), value: w.weight })), "#a78bfa");
     }
 
     /* ==================== WORKOUT TRACKER LOGIC ==================== */
@@ -2678,30 +2540,17 @@
 
     function getCurrentDay(prog) {
       let day = prog.days.find(d => d.id === prog.currentDayId);
-      if (!day && prog.days.length > 0) {
-        day = prog.days[0];
-        prog.currentDayId = day.id;
-      }
+      if (!day && prog.days.length > 0) { day = prog.days[0]; prog.currentDayId = day.id; }
       return day;
     }
 
-    function getSessionKey(week, dayId) {
-      return `w${week}_${dayId}`;
-    }
+    function getSessionKey(week, dayId) { return `w${week}_${dayId}`; }
 
     function getExerciseLog(prog, week, dayId, exId, setsCount) {
       const sKey = getSessionKey(week, dayId);
       if (!prog.logs[sKey]) prog.logs[sKey] = {};
-      if (!prog.logs[sKey][exId]) {
-        prog.logs[sKey][exId] = Array.from({ length: setsCount }, () => ({
-          weight: "",
-          reps: "",
-          done: false
-        }));
-      }
-      while (prog.logs[sKey][exId].length < setsCount) {
-        prog.logs[sKey][exId].push({ weight: "", reps: "", done: false });
-      }
+      if (!prog.logs[sKey][exId]) prog.logs[sKey][exId] = Array.from({ length: setsCount }, () => ({ weight: "", reps: "", done: false }));
+      while (prog.logs[sKey][exId].length < setsCount) prog.logs[sKey][exId].push({ weight: "", reps: "", done: false });
       return prog.logs[sKey][exId];
     }
 
@@ -2768,14 +2617,9 @@
     function renderEditDayPanel(prog, readOnly) {
       const panel = document.getElementById("editDayPanel");
       const addExBox = document.getElementById("addExBox");
-      if (!editMode || readOnly) {
-        panel.classList.remove("visible");
-        addExBox.style.display = "none";
-        return;
-      }
+      if (!editMode || readOnly) { panel.classList.remove("visible"); addExBox.style.display = "none"; return; }
       panel.classList.add("visible");
       addExBox.style.display = "block";
-
       document.getElementById("editProgramWeeksInput").value = prog.durationWeeks || 6;
       document.getElementById("editProgramNameInput").value = prog.name || "";
 
@@ -2807,7 +2651,6 @@
         const setsData = getExerciseLog(prog, prog.currentWeek, day.id, ex.id, ex.sets);
         const prevSetsData = prevWeek ? getExerciseLog(prog, prevWeek, day.id, ex.id, ex.sets) : null;
         const allDone = setsData.slice(0, ex.sets).every(s => s.done);
-
         const curVariant = (prog.variantNames[sKey] && prog.variantNames[sKey][ex.id]) ? prog.variantNames[sKey][ex.id] : "";
         const prevVariant = (prevKey && prog.variantNames[prevKey] && prog.variantNames[prevKey][ex.id]) ? prog.variantNames[prevKey][ex.id] : "";
         const effectiveName = curVariant || ex.name;
@@ -2822,7 +2665,6 @@
           const wPlaceholder = prevS && prevS.weight ? prevS.weight : "kg";
           const rPlaceholder = prevS && prevS.reps ? prevS.reps : ex.repsTarget;
           const disabledAttr = readOnly ? "disabled" : "";
-
           setsHtml += `
             <div class="set-row ${s.done ? "done" : ""}">
               <div class="set-label">S${i + 1}</div>
@@ -2846,20 +2688,15 @@
           editHtml = `
             <div class="ex-edit-box">
               <div class="ex-edit-row">
-                <input type="text" class="input-dark" value="${escapeHtml(ex.name)}" placeholder="Nome esercizio"
-                  onchange="updateExerciseMeta('${ex.id}', 'name', this.value)" />
+                <input type="text" class="input-dark" value="${escapeHtml(ex.name)}" placeholder="Nome esercizio" onchange="updateExerciseMeta('${ex.id}', 'name', this.value)" />
               </div>
               <div class="ex-edit-row">
-                <input type="text" class="input-dark" value="${escapeHtml(ex.muscle)}" placeholder="Distretto"
-                  onchange="updateExerciseMeta('${ex.id}', 'muscle', this.value)" />
-                <input type="number" class="input-dark" style="max-width:75px;" value="${ex.sets}" min="1" max="10"
-                  onchange="updateExerciseMeta('${ex.id}', 'sets', parseInt(this.value, 10) || 3)" />
+                <input type="text" class="input-dark" value="${escapeHtml(ex.muscle)}" placeholder="Distretto" onchange="updateExerciseMeta('${ex.id}', 'muscle', this.value)" />
+                <input type="number" class="input-dark" style="max-width:75px;" value="${ex.sets}" min="1" max="10" onchange="updateExerciseMeta('${ex.id}', 'sets', parseInt(this.value, 10) || 3)" />
               </div>
               <div class="ex-edit-row">
-                <input type="text" class="input-dark" value="${escapeHtml(ex.repsTarget)}" placeholder="Target reps"
-                  onchange="updateExerciseMeta('${ex.id}', 'repsTarget', this.value)" />
-                <input type="number" class="input-dark" style="max-width:85px;" value="${ex.restSec}" step="5"
-                  onchange="updateExerciseMeta('${ex.id}', 'restSec', parseInt(this.value, 10) || 60)" />
+                <input type="text" class="input-dark" value="${escapeHtml(ex.repsTarget)}" placeholder="Target reps" onchange="updateExerciseMeta('${ex.id}', 'repsTarget', this.value)" />
+                <input type="number" class="input-dark" style="max-width:85px;" value="${ex.restSec}" step="5" onchange="updateExerciseMeta('${ex.id}', 'restSec', parseInt(this.value, 10) || 60)" />
                 <button class="btn-danger" onclick="deleteExercise('${ex.id}')">Elimina</button>
               </div>
             </div>
@@ -2868,16 +2705,10 @@
 
         const variantControlHtml = !readOnly ? `
           <div class="ex-variant-row">
-            <input type="text" class="ex-inline-name-input" placeholder="Variante seduta (es. manubri, presa inversa)"
-              value="${escapeHtml(curVariant)}"
-              onchange="saveSessionExerciseVariant('${ex.id}', this.value)" />
+            <input type="text" class="ex-inline-name-input" placeholder="Variante seduta (es. manubri, presa inversa)" value="${escapeHtml(curVariant)}" onchange="saveSessionExerciseVariant('${ex.id}', this.value)" />
             ${curVariant ? `<button type="button" class="btn-sm" onclick="clearSessionExerciseVariant('${ex.id}')">Originale</button>` : ""}
           </div>
         ` : "";
-
-        const origAndPrevHtml = `
-          <div class="ex-orig-sub">Originale scheda: <strong>${escapeHtml(ex.name)}</strong>${prevVariant ? ` • Ultima volta: <span style="color:#fbbf24;">${escapeHtml(prevVariant)}</span>` : ""}</div>
-        `;
 
         card.innerHTML = `
           <div class="ex-header">
@@ -2886,16 +2717,13 @@
               <span class="ex-meta-pill">${ex.sets}x${escapeHtml(ex.repsTarget)} • Rec ${ex.restSec}s • RIR ${escapeHtml(ex.rir)}</span>
             </div>
             <div class="ex-name">${escapeHtml(effectiveName)}${curVariant ? ` <span class="ex-variant-pill">Variante</span>` : ""}</div>
-            ${origAndPrevHtml}
+            <div class="ex-orig-sub">Originale scheda: <strong>${escapeHtml(ex.name)}</strong>${prevVariant ? ` • Ultima volta: <span style="color:#fbbf24;">${escapeHtml(prevVariant)}</span>` : ""}</div>
             ${variantControlHtml}
             ${ex.note ? `<div class="ex-note">${escapeHtml(ex.note)}</div>` : ""}
           </div>
-          <div class="sets-container">
-            ${setsHtml}
-          </div>
+          <div class="sets-container">${setsHtml}</div>
           ${editHtml}
         `;
-
         container.appendChild(card);
       });
     }
@@ -2926,23 +2754,16 @@
       saveState();
       renderExercises(prog, false);
       updateProgressBadge(prog);
-
-      if (setObj.done) {
-        startTimerWithSeconds(restSec || 90);
-      }
+      if (setObj.done) startTimerWithSeconds(restSec || 90);
     }
 
     function updateProgressBadge(prog) {
       const day = getCurrentDay(prog);
       if (!day) return;
-      let total = 0;
-      let done = 0;
+      let total = 0, done = 0;
       day.exercises.forEach(ex => {
         const setsData = getExerciseLog(prog, prog.currentWeek, day.id, ex.id, ex.sets);
-        for (let i = 0; i < ex.sets; i++) {
-          total++;
-          if (setsData[i] && setsData[i].done) done++;
-        }
+        for (let i = 0; i < ex.sets; i++) { total++; if (setsData[i] && setsData[i].done) done++; }
       });
       document.getElementById("progressBadge").textContent = `${done} / ${total} serie`;
     }
@@ -2961,20 +2782,11 @@
       const day = getCurrentDay(prog);
       const prevKey = getSessionKey(prog.currentWeek - 1, day.id);
       const currKey = getSessionKey(prog.currentWeek, day.id);
-      if (!prog.logs[prevKey]) {
-        showToast("Nessun dato nella settimana precedente");
-        return;
-      }
+      if (!prog.logs[prevKey]) { showToast("Nessun dato nella settimana precedente"); return; }
       if (!prog.logs[currKey]) prog.logs[currKey] = {};
       day.exercises.forEach(ex => {
         const prevSets = prog.logs[prevKey][ex.id];
-        if (prevSets) {
-          prog.logs[currKey][ex.id] = prevSets.map(s => ({
-            weight: s.weight || "",
-            reps: s.reps || "",
-            done: false
-          }));
-        }
+        if (prevSets) prog.logs[currKey][ex.id] = prevSets.map(s => ({ weight: s.weight || "", reps: s.reps || "", done: false }));
       });
       saveState();
       renderWorkoutView();
@@ -3011,11 +2823,7 @@
       if (!trimmed) return;
       const prog = getViewingProgram();
       const day = prog.days.find(d => d.id === dayId);
-      if (day) {
-        day.name = trimmed;
-        saveState();
-        renderDayTabs(prog);
-      }
+      if (day) { day.name = trimmed; saveState(); renderDayTabs(prog); }
     }
 
     function addNewDay() {
@@ -3023,19 +2831,8 @@
       const newId = "day_" + Date.now();
       const num = prog.days.length + 1;
       prog.days.push({
-        id: newId,
-        name: `Giorno ${num}`,
-        subtitle: "Personalizzato",
-        exercises: [{
-          id: "ex_" + Date.now(),
-          muscle: "Spalle / Braccia",
-          name: "Nuovo Esercizio",
-          sets: 3,
-          repsTarget: "10-12",
-          restSec: 75,
-          rir: "1-2",
-          note: ""
-        }]
+        id: newId, name: `Giorno ${num}`, subtitle: "Personalizzato",
+        exercises: [{ id: "ex_" + Date.now(), muscle: "Spalle / Braccia", name: "Nuovo Esercizio", sets: 3, repsTarget: "10-12", restSec: 75, rir: "1-2", note: "" }]
       });
       prog.currentDayId = newId;
       saveState();
@@ -3045,12 +2842,9 @@
 
     function deleteDay(dayId) {
       const prog = getViewingProgram();
-      if (prog.days.length <= 1) return;
-      if (!confirm("Vuoi eliminare questo giorno dalla scheda?")) return;
+      if (prog.days.length <= 1 || !confirm("Vuoi eliminare questo giorno dalla scheda?")) return;
       prog.days = prog.days.filter(d => d.id !== dayId);
-      if (prog.currentDayId === dayId) {
-        prog.currentDayId = prog.days[0].id;
-      }
+      if (prog.currentDayId === dayId) prog.currentDayId = prog.days[0].id;
       saveState();
       renderWorkoutView();
       showToast("Giorno eliminato");
@@ -3060,26 +2854,13 @@
       const prog = getViewingProgram();
       const day = getCurrentDay(prog);
       const ex = day.exercises.find(e => e.id === exId);
-      if (ex) {
-        ex[field] = value;
-        saveState();
-        renderWorkoutView();
-      }
+      if (ex) { ex[field] = value; saveState(); renderWorkoutView(); }
     }
 
     function addExerciseToCurrentDay() {
       const prog = getViewingProgram();
       const day = getCurrentDay(prog);
-      day.exercises.push({
-        id: "ex_" + Date.now(),
-        muscle: "Distretto",
-        name: "Nuovo Esercizio",
-        sets: 3,
-        repsTarget: "10-12",
-        restSec: 75,
-        rir: "1-2",
-        note: ""
-      });
+      day.exercises.push({ id: "ex_" + Date.now(), muscle: "Distretto", name: "Nuovo Esercizio", sets: 3, repsTarget: "10-12", restSec: 75, rir: "1-2", note: "" });
       saveState();
       renderWorkoutView();
       showToast("Esercizio aggiunto");
@@ -3131,9 +2912,7 @@
       renderExercises(prog, false);
     }
 
-    function clearSessionExerciseVariant(exId) {
-      saveSessionExerciseVariant(exId, "");
-    }
+    function clearSessionExerciseVariant(exId) { saveSessionExerciseVariant(exId, ""); }
 
     /* ==================== BACKUP & RESTORE ==================== */
     function exportBackup() {
@@ -3152,15 +2931,7 @@
       if (!raw || typeof raw !== "object") return null;
 
       if (Array.isArray(raw.programs) && raw.programs.length > 0) {
-        const defaultProfile = {
-          name: "Atleta",
-          weight: "",
-          focus: "",
-          sport: "",
-          notes: "",
-          customFields: []
-        };
-        const mergedProfile = Object.assign({}, defaultProfile, raw.profile || {}, {
+        const mergedProfile = Object.assign({ name: "Atleta", weight: "", focus: "", sport: "", notes: "", customFields: [] }, raw.profile || {}, {
           customFields: Array.isArray(raw.profile?.customFields) ? raw.profile.customFields : []
         });
         const normalizedPrograms = raw.programs.map((p, idx) => ({
@@ -3181,15 +2952,13 @@
         }));
 
         let activeId = raw.activeProgramId;
-        if (activeId !== null && !normalizedPrograms.some(p => p.id === activeId)) {
-          activeId = normalizedPrograms[0].id;
-        }
-        if (activeId === undefined) {
-          activeId = normalizedPrograms[0].id;
-        }
+        if (activeId !== null && !normalizedPrograms.some(p => p.id === activeId)) activeId = normalizedPrograms[0].id;
+        if (activeId === undefined) activeId = normalizedPrograms[0].id;
 
         return {
           updatedAt: raw.updatedAt || new Date().toISOString(),
+          lastSyncedAt: raw.lastSyncedAt || null,
+          pendingSync: Boolean(raw.pendingSync),
           profile: mergedProfile,
           goal: Object.assign({ title: "", targetDate: "", targetValue: "", startValue: "" }, raw.goal || {}),
           weightLogs: Array.isArray(raw.weightLogs) ? raw.weightLogs : [],
@@ -3198,89 +2967,13 @@
           programs: normalizedPrograms
         };
       }
-
-      if (Array.isArray(raw.plan) && raw.plan.length > 0) {
-        const progId = "prog_v2_" + Date.now();
-        return {
-          updatedAt: raw.updatedAt || new Date().toISOString(),
-          profile: {
-            name: "Atleta",
-            weight: "",
-            focus: "Spalle & Braccia",
-            sport: "Corsa + Palestra",
-            notes: "",
-            customFields: []
-          },
-          goal: { title: "", targetDate: "", targetValue: "", startValue: "" },
-          weightLogs: [],
-          sessionDates: {},
-          activeProgramId: progId,
-          programs: [{
-            id: progId,
-            name: raw.name || "Scheda Spalle & Braccia",
-            goal: "Riequilibrio deltoidi e braccia + mantenimento petto",
-            durationWeeks: Math.max(6, parseInt(raw.currentWeek, 10) || 6),
-            startDate: todayFormatted(),
-            endDate: null,
-            status: "active",
-            currentWeek: parseInt(raw.currentWeek, 10) || 1,
-            currentDayId: raw.currentDayId || raw.plan[0].id,
-            days: raw.plan,
-            logs: (raw.logs && typeof raw.logs === "object") ? raw.logs : {},
-            notes: (raw.notes && typeof raw.notes === "object") ? raw.notes : {},
-            sessionDatesMap: {},
-            variantNames: {}
-          }]
-        };
-      }
-
-      if (Array.isArray(raw.days) && raw.days.length > 0) {
-        const progId = raw.id || ("prog_single_" + Date.now());
-        return {
-          updatedAt: raw.updatedAt || new Date().toISOString(),
-          profile: {
-            name: "Atleta",
-            weight: "",
-            focus: "Spalle & Braccia",
-            sport: "Corsa + Palestra",
-            notes: "",
-            customFields: []
-          },
-          goal: { title: "", targetDate: "", targetValue: "", startValue: "" },
-          weightLogs: [],
-          sessionDates: {},
-          activeProgramId: progId,
-          programs: [{
-            id: progId,
-            name: raw.name || "Scheda Importata",
-            goal: raw.goal || "",
-            durationWeeks: Math.max(1, Math.min(52, parseInt(raw.durationWeeks, 10) || 6)),
-            startDate: raw.startDate || todayFormatted(),
-            endDate: raw.endDate || null,
-            status: "active",
-            currentWeek: parseInt(raw.currentWeek, 10) || 1,
-            currentDayId: raw.currentDayId || raw.days[0].id,
-            days: raw.days,
-            logs: (raw.logs && typeof raw.logs === "object") ? raw.logs : {},
-            notes: (raw.notes && typeof raw.notes === "object") ? raw.notes : {},
-            sessionDatesMap: {},
-            variantNames: {}
-          }]
-        };
-      }
-
       return null;
     }
 
     function applyImportedText(rawText) {
       let text = String(rawText || "").trim();
-      if (!text) {
-        showToast("Nessun testo da importare");
-        return;
-      }
-      if (text.charCodeAt(0) === 0xFEFF) {
-        text = text.slice(1);
-      }
+      if (!text) { showToast("Nessun testo da importare"); return; }
+      if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
       const parsed = JSON.parse(text);
       const normalized = normalizeImportedData(parsed);
       if (normalized) {
@@ -3297,21 +2990,11 @@
       const inputEl = event && event.target ? event.target : document.getElementById("importFile");
       const file = inputEl && inputEl.files ? inputEl.files[0] : null;
       if (!file) return;
-
       const reader = new FileReader();
       reader.onload = function(e) {
-        try {
-          applyImportedText(e.target.result || "");
-        } catch (err) {
-          console.error("Errore importazione backup:", err);
-          showToast("Errore lettura file JSON");
-        } finally {
-          if (inputEl) inputEl.value = "";
-        }
-      };
-      reader.onerror = function() {
-        showToast("Impossibile leggere il file");
-        if (inputEl) inputEl.value = "";
+        try { applyImportedText(e.target.result || ""); }
+        catch (err) { console.error("Errore importazione backup:", err); showToast("Errore lettura file JSON"); }
+        finally { if (inputEl) inputEl.value = ""; }
       };
       reader.readAsText(file, "UTF-8");
     }
@@ -3371,38 +3054,23 @@
     }
 
     function toggleTimer() {
-      if (timerRunning) {
-        clearInterval(timerInterval);
-        timerRunning = false;
-        updateTimerUI();
-      } else {
-        if (timerSeconds === 0) timerSeconds = 90;
-        startTimerWithSeconds(timerSeconds);
-      }
+      if (timerRunning) { clearInterval(timerInterval); timerRunning = false; updateTimerUI(); }
+      else { if (timerSeconds === 0) timerSeconds = 90; startTimerWithSeconds(timerSeconds); }
     }
 
-    function adjustTimer(delta) {
-      timerSeconds = Math.max(0, timerSeconds + delta);
-      updateTimerUI();
-    }
+    function adjustTimer(delta) { timerSeconds = Math.max(0, timerSeconds + delta); updateTimerUI(); }
 
     let draftAvatar = "";
 
-    function getCurrentTheme() {
-      ensureStateExtensions();
-      return state.theme || "night";
-    }
+    function getCurrentTheme() { ensureStateExtensions(); return state.theme || "night"; }
 
     function applyTheme(themeName) {
       const valid = ["night", "steel", "amber"].includes(themeName) ? themeName : "night";
       document.body.classList.remove("theme-steel", "theme-amber");
       if (valid === "steel") document.body.classList.add("theme-steel");
       if (valid === "amber") document.body.classList.add("theme-amber");
-
       const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) {
-        metaTheme.setAttribute("content", valid === "steel" ? "#050505" : (valid === "amber" ? "#160a24" : "#0f172a"));
-      }
+      if (metaTheme) metaTheme.setAttribute("content", valid === "steel" ? "#050505" : (valid === "amber" ? "#160a24" : "#0f172a"));
       ["night", "steel", "amber"].forEach(t => {
         const btn = document.getElementById("themeBtn-" + t);
         if (btn) btn.classList.toggle("active", t === valid);
@@ -3420,33 +3088,17 @@
     function renderAvatarBox(avatarVal, nameVal) {
       const box = document.getElementById("profAvatarBox");
       if (!box) return;
-      if (avatarVal && avatarVal.startsWith("data:image/")) {
-        box.innerHTML = `<img src="${escapeHtml(avatarVal)}" alt="Avatar" />`;
-      } else if (avatarVal && avatarVal.startsWith("avatar:")) {
-        box.textContent = avatarVal.slice(7);
-      } else {
-        const initials = (nameVal || "AT").trim().split(/\s+/).map(s => s[0]).join("").slice(0, 2).toUpperCase() || "AT";
-        box.textContent = initials;
-      }
+      if (avatarVal && avatarVal.startsWith("data:image/")) box.innerHTML = `<img src="${escapeHtml(avatarVal)}" alt="Avatar" />`;
+      else if (avatarVal && avatarVal.startsWith("avatar:")) box.textContent = avatarVal.slice(7);
+      else box.textContent = (nameVal || "AT").trim().split(/\s+/).map(s => s[0]).join("").slice(0, 2).toUpperCase() || "AT";
     }
 
     function updateAvatarPresetButtons() {
-      document.querySelectorAll(".avatar-preset-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.preset === draftAvatar);
-      });
+      document.querySelectorAll(".avatar-preset-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.preset === draftAvatar));
     }
 
-    function selectAvatarPreset(preset) {
-      draftAvatar = preset;
-      updateAvatarPresetButtons();
-      renderAvatarBox(draftAvatar, document.getElementById("profInputName")?.value || state.profile.name);
-    }
-
-    function clearAvatar() {
-      draftAvatar = "";
-      updateAvatarPresetButtons();
-      renderAvatarBox("", document.getElementById("profInputName")?.value || state.profile.name);
-    }
+    function selectAvatarPreset(preset) { draftAvatar = preset; updateAvatarPresetButtons(); renderAvatarBox(draftAvatar, document.getElementById("profInputName")?.value || state.profile.name); }
+    function clearAvatar() { draftAvatar = ""; updateAvatarPresetButtons(); renderAvatarBox("", document.getElementById("profInputName")?.value || state.profile.name); }
 
     function handleAvatarFile(event) {
       const file = event?.target?.files?.[0];
@@ -3457,13 +3109,10 @@
         img.onload = function() {
           const canvas = document.createElement("canvas");
           const size = 160;
-          canvas.width = size;
-          canvas.height = size;
+          canvas.width = size; canvas.height = size;
           const ctx = canvas.getContext("2d");
           const minSide = Math.min(img.width, img.height);
-          const sx = (img.width - minSide) / 2;
-          const sy = (img.height - minSide) / 2;
-          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, size, size);
           draftAvatar = canvas.toDataURL("image/jpeg", 0.82);
           updateAvatarPresetButtons();
           renderAvatarBox(draftAvatar, document.getElementById("profInputName")?.value || state.profile.name);
@@ -3474,15 +3123,16 @@
       event.target.value = "";
     }
 
-    // Init
+    const verEl = document.getElementById("appVersionBadge");
+    if (verEl) verEl.textContent = APP_VERSION;
+
     applyTheme(getCurrentTheme());
     renderDashboard();
     updateTimerUI();
+
     if ("serviceWorker" in navigator && (window.location.protocol === "https:" || window.location.protocol === "http:")) {
       window.addEventListener("load", function() {
-        navigator.serviceWorker.register("./sw.js").catch(function(err) {
-          console.log("SW info:", err);
-        });
+        navigator.serviceWorker.register("./sw.js").catch(function(err) { console.log("SW info:", err); });
       });
     }
 
@@ -3497,62 +3147,38 @@
     }
 
     function createNewProgram() {
-      const nameInput = document.getElementById("newPlanName");
-      const weeksInput = document.getElementById("newPlanWeeks");
-      const tplSelect = document.getElementById("newPlanTemplate");
-      const goalInput = document.getElementById("newPlanGoal");
-
-      const name = (nameInput?.value || "").trim() || "Nuova Scheda";
-      const durationWeeks = Math.max(1, Math.min(52, parseInt(weeksInput?.value, 10) || 6));
-      const goal = (goalInput?.value || "").trim();
-      const tpl = tplSelect?.value || "empty_2";
-
+      const name = (document.getElementById("newPlanName")?.value || "").trim() || "Nuova Scheda";
+      const durationWeeks = Math.max(1, Math.min(52, parseInt(document.getElementById("newPlanWeeks")?.value, 10) || 6));
+      const goal = (document.getElementById("newPlanGoal")?.value || "").trim();
+      const tpl = document.getElementById("newPlanTemplate")?.value || "empty_2";
       const currentActive = getActiveProgram();
       let days = [];
 
-      if (tpl === "clone_current" && currentActive && Array.isArray(currentActive.days)) {
-        days = JSON.parse(JSON.stringify(currentActive.days));
-      } else if (tpl === "default_base") {
-        days = JSON.parse(JSON.stringify(DEFAULT_DAYS));
-      } else if (tpl === "empty_3") {
-        days = [
-          { id: "day_a", name: "Giorno A", subtitle: "", exercises: [] },
-          { id: "day_b", name: "Giorno B", subtitle: "", exercises: [] },
-          { id: "day_c", name: "Giorno C", subtitle: "", exercises: [] }
-        ];
-      } else {
-        days = [
-          { id: "day_a", name: "Giorno A", subtitle: "", exercises: [] },
-          { id: "day_b", name: "Giorno B", subtitle: "", exercises: [] }
-        ];
-      }
+      if (tpl === "clone_current" && currentActive && Array.isArray(currentActive.days)) days = JSON.parse(JSON.stringify(currentActive.days));
+      else if (tpl === "default_base") days = JSON.parse(JSON.stringify(DEFAULT_DAYS));
+      else if (tpl === "empty_3") days = [
+        { id: "day_a", name: "Giorno A", subtitle: "", exercises: [] },
+        { id: "day_b", name: "Giorno B", subtitle: "", exercises: [] },
+        { id: "day_c", name: "Giorno C", subtitle: "", exercises: [] }
+      ];
+      else days = [
+        { id: "day_a", name: "Giorno A", subtitle: "", exercises: [] },
+        { id: "day_b", name: "Giorno B", subtitle: "", exercises: [] }
+      ];
 
-      if (currentActive) {
-        currentActive.status = "archived";
-        if (!currentActive.endDate) currentActive.endDate = todayFormatted();
-      }
+      if (currentActive) { currentActive.status = "archived"; if (!currentActive.endDate) currentActive.endDate = todayFormatted(); }
 
       const newProg = {
-        id: "prog_" + Date.now(),
-        name,
-        goal,
-        durationWeeks,
-        startDate: todayFormatted(),
-        endDate: null,
-        status: "active",
-        currentWeek: 1,
-        currentDayId: days[0]?.id || "day_a",
-        days,
-        logs: {},
-        notes: {}
+        id: "prog_" + Date.now(), name, goal, durationWeeks,
+        startDate: todayFormatted(), endDate: null, status: "active",
+        currentWeek: 1, currentDayId: days[0]?.id || "day_a", days, logs: {}, notes: {}
       };
 
       state.programs.unshift(newProg);
       state.activeProgramId = newProg.id;
       saveState();
-
-      if (nameInput) nameInput.value = "";
-      if (goalInput) goalInput.value = "";
+      document.getElementById("newPlanName").value = "";
+      document.getElementById("newPlanGoal").value = "";
       toggleNewPlanForm();
       renderDashboard();
       showToast("Nuova scheda attivata");
@@ -3561,44 +3187,28 @@
     function archiveActiveProgram(progId) {
       const prog = state.programs.find(p => p.id === progId);
       if (!prog) return;
-      prog.status = "archived";
-      prog.endDate = todayFormatted();
-      if (state.activeProgramId === progId) {
-        state.activeProgramId = null;
-      }
-      saveState();
-      renderDashboard();
-      showToast("Scheda spostata in archivio");
+      prog.status = "archived"; prog.endDate = todayFormatted();
+      if (state.activeProgramId === progId) state.activeProgramId = null;
+      saveState(); renderDashboard(); showToast("Scheda spostata in archivio");
     }
 
     function reactivateProgram(progId) {
       const target = state.programs.find(p => p.id === progId);
       if (!target) return;
       const prev = getActiveProgram();
-      if (prev && prev.id !== progId) {
-        prev.status = "archived";
-        if (!prev.endDate) prev.endDate = todayFormatted();
-      }
-      target.status = "active";
-      target.endDate = null;
-      state.activeProgramId = target.id;
-      saveState();
-      renderDashboard();
-      showToast("Scheda impostata come attuale");
+      if (prev && prev.id !== progId) { prev.status = "archived"; if (!prev.endDate) prev.endDate = todayFormatted(); }
+      target.status = "active"; target.endDate = null; state.activeProgramId = target.id;
+      saveState(); renderDashboard(); showToast("Scheda impostata come attuale");
     }
 
     function deleteArchivedProgram(progId) {
       if (!confirm("Vuoi eliminare definitivamente questa scheda dall'archivio?")) return;
       state.programs = state.programs.filter(p => p.id !== progId);
-      if (state.activeProgramId === progId) {
-        state.activeProgramId = state.programs[0]?.id || null;
-      }
-      saveState();
-      renderDashboard();
-      showToast("Scheda eliminata");
+      if (state.activeProgramId === progId) state.activeProgramId = state.programs[0]?.id || null;
+      saveState(); renderDashboard(); showToast("Scheda eliminata");
     }
 
-    /* ==================== GOOGLE DRIVE SYNC (appDataFolder) ==================== */
+    /* ==================== GOOGLE DRIVE SYNC (appDataFolder + CONFLICT SAFE) ==================== */
     const GDRIVE_CLIENT_ID = "266653961250-becvv481hvr46okibqv655pj7lm5lnvn.apps.googleusercontent.com";
     const GDRIVE_SCOPE = "https://www.googleapis.com/auth/drive.appdata";
     const GDRIVE_BACKUP_FILENAME = "gym_tracker_backup.json";
@@ -3611,17 +3221,13 @@
     let gdriveIsSyncing = false;
 
     function getGDriveMeta() {
-      try {
-        return JSON.parse(localStorage.getItem(GDRIVE_META_KEY) || "{}");
-      } catch (e) {
-        return {};
-      }
+      try { return JSON.parse(localStorage.getItem(GDRIVE_META_KEY) || "{}"); }
+      catch (e) { return {}; }
     }
 
     function setGDriveMeta(meta) {
-      try {
-        localStorage.setItem(GDRIVE_META_KEY, JSON.stringify(meta || {}));
-      } catch (e) {}
+      try { localStorage.setItem(GDRIVE_META_KEY, JSON.stringify(meta || {})); }
+      catch (e) {}
     }
 
     function updateGDriveUI(status, detail) {
@@ -3640,16 +3246,13 @@
     }
 
     function initGDriveTokenClient() {
-      if (typeof google === "undefined" || !google.accounts || !google.accounts.oauth2) {
-        return false;
-      }
+      if (typeof google === "undefined" || !google.accounts || !google.accounts.oauth2) return false;
       if (!gdriveTokenClient) {
         gdriveTokenClient = google.accounts.oauth2.initTokenClient({
           client_id: GDRIVE_CLIENT_ID,
           scope: GDRIVE_SCOPE,
           callback: async (tokenResponse) => {
             if (tokenResponse && tokenResponse.error) {
-              console.error("OAuth error:", tokenResponse);
               updateGDriveUI("Errore", "Accesso Google annullato o non autorizzato.");
               showToast("Accesso Google non riuscito");
               return;
@@ -3708,24 +3311,17 @@
     }
 
     async function uploadGDriveBackup() {
+      const nowIso = new Date().toISOString();
+      state.lastSyncedAt = nowIso;
+      state.pendingSync = false;
       const payload = JSON.stringify(state);
-      const metadata = {
-        name: GDRIVE_BACKUP_FILENAME,
-        mimeType: "application/json"
-      };
-      if (!gdriveFileId) {
-        metadata.parents = ["appDataFolder"];
-      }
+      const metadata = { name: GDRIVE_BACKUP_FILENAME, mimeType: "application/json" };
+      if (!gdriveFileId) metadata.parents = ["appDataFolder"];
 
       const boundary = "-------gymTrackerBoundary" + Date.now();
       const body =
-        `--${boundary}\r\n` +
-        `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
-        `${JSON.stringify(metadata)}\r\n` +
-        `--${boundary}\r\n` +
-        `Content-Type: application/json\r\n\r\n` +
-        `${payload}\r\n` +
-        `--${boundary}--`;
+        `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n` +
+        `--${boundary}\r\nContent-Type: application/json\r\n\r\n${payload}\r\n--${boundary}--`;
 
       const url = gdriveFileId
         ? `https://www.googleapis.com/upload/drive/v3/files/${gdriveFileId}?uploadType=multipart&fields=id,modifiedTime`
@@ -3733,20 +3329,24 @@
 
       const res = await fetch(url, {
         method: gdriveFileId ? "PATCH" : "POST",
-        headers: {
-          Authorization: `Bearer ${gdriveAccessToken}`,
-          "Content-Type": `multipart/related; boundary=${boundary}`
-        },
+        headers: { Authorization: `Bearer ${gdriveAccessToken}`, "Content-Type": `multipart/related; boundary=${boundary}` },
         body
       });
       if (!res.ok) throw new Error("Drive upload error " + res.status);
       const data = await res.json();
       gdriveFileId = data.id;
+      localStorage.setItem(STORAGE_KEY_V3, JSON.stringify(state));
       return data;
     }
 
     async function initialGDriveSync() {
       if (!gdriveAccessToken || gdriveIsSyncing) return;
+      if (!navigator.onLine) {
+        state.pendingSync = true;
+        localStorage.setItem(STORAGE_KEY_V3, JSON.stringify(state));
+        updateGDriveUI("Offline (in coda)", "Nessuna rete: le modifiche restano in locale e partiranno appena torni online.");
+        return;
+      }
       gdriveIsSyncing = true;
       try {
         const file = await findGDriveBackupFile();
@@ -3757,8 +3357,33 @@
           if (normalized) {
             const localTs = Date.parse(state.updatedAt || 0) || 0;
             const remoteTs = Date.parse(normalized.updatedAt || remoteData.updatedAt || file.modifiedTime || 0) || 0;
+            const baseTs = Date.parse(state.lastSyncedAt || 0) || 0;
 
-            if (remoteTs > localTs) {
+            const localChanged = Boolean(state.pendingSync) || (localTs > baseTs);
+            const remoteChanged = remoteTs > baseTs;
+
+            if (localChanged && remoteChanged && localTs !== remoteTs) {
+              const useRemote = confirm(
+                `Conflitto di sincronizzazione rilevato.\n` +
+                `Locale: ${new Date(localTs).toLocaleString("it-IT")}\n` +
+                `Drive: ${new Date(remoteTs).toLocaleString("it-IT")}\n\n` +
+                `OK = Usa i dati da Google Drive\nAnnulla = Mantieni i dati locali e caricali su Drive`
+              );
+              if (useRemote) {
+                normalized.lastSyncedAt = new Date().toISOString();
+                normalized.pendingSync = false;
+                state = normalized;
+                localStorage.setItem(STORAGE_KEY_V3, JSON.stringify(state));
+                applyTheme(getCurrentTheme());
+                renderDashboard();
+                updateTimerUI();
+                updateGDriveUI("Sincronizzato", "Conflitto risolto: applicati i dati da Drive.");
+                showToast("Dati Drive applicati!");
+                return;
+              }
+            } else if (remoteTs > localTs && !localChanged) {
+              normalized.lastSyncedAt = new Date().toISOString();
+              normalized.pendingSync = false;
               state = normalized;
               localStorage.setItem(STORAGE_KEY_V3, JSON.stringify(state));
               applyTheme(getCurrentTheme());
@@ -3785,8 +3410,12 @@
     }
 
     async function syncToGoogleDrive(manual) {
-      if (!gdriveAccessToken) {
-        if (manual) connectGoogleDrive();
+      if (!gdriveAccessToken) { if (manual) connectGoogleDrive(); return; }
+      if (!navigator.onLine) {
+        state.pendingSync = true;
+        localStorage.setItem(STORAGE_KEY_V3, JSON.stringify(state));
+        updateGDriveUI("Offline (in coda)", "Sei offline: i dati verranno inviati appena torna la connessione.");
+        if (manual) showToast("Offline: salvataggio in coda");
         return;
       }
       if (gdriveIsSyncing) return;
@@ -3818,16 +3447,18 @@
     function scheduleGoogleDriveSync() {
       if (!gdriveAccessToken) return;
       clearTimeout(gdriveSyncTimer);
-      gdriveSyncTimer = setTimeout(() => {
-        syncToGoogleDrive(false);
-      }, 2500);
+      gdriveSyncTimer = setTimeout(() => { syncToGoogleDrive(false); }, 2500);
     }
 
-    // Stato iniziale UI Drive
+    window.addEventListener("online", () => {
+      if (gdriveAccessToken && state.pendingSync) {
+        syncToGoogleDrive(false);
+      }
+    });
+
     updateGDriveUI("Solo locale", getGDriveMeta().connected
       ? "Tocca 'Collega Google Drive' per riattivare la sincronizzazione di questa sessione."
       : "Collega il tuo account Google per salvare e sincronizzare automaticamente su Drive (cartella privata app).");
-
   </script>
 </body>
 </html>
