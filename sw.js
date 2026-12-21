@@ -1,5 +1,10 @@
-const CACHE_NAME = "gym-tracker-v6";
-const ASSETS = ["./manifest.json"];
+const CACHE_NAME = "gym-tracker-v7";
+const ASSETS = [
+  "./manifest.json",
+  "./icon-192.png",
+  "./icon-512.png",
+  "./apple-touch-icon.png"
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
