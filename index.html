@@ -492,6 +492,19 @@
       flex-wrap: wrap;
     }
 
+    .app-footer-line {
+      text-align: center;
+      font-size: 12px;
+      color: #94a3b8;
+      padding: 6px 8px 16px 8px;
+    }
+
+    .app-footer-line a {
+      color: #38bdf8;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
     /* Workout View Header */
     .header {
       background: #1e293b;
@@ -1295,6 +1308,18 @@
             <label class="form-label">Obiettivo del Ciclo</label>
             <input type="text" id="newPlanGoal" class="input-dark" placeholder="Es. Progressione carichi o preparazione gara" />
           </div>
+          <div class="form-group">
+            <label class="form-label" for="newPlanTimerSound">Suono fine recupero</label>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <select id="newPlanTimerSound" class="select-dark" onchange="setTimerSound(this.value)">
+                <option value="beep">Beep classico</option>
+                <option value="double">Doppio bip</option>
+                <option value="bell">Campanella</option>
+                <option value="silent">Silenzioso (solo vibrazione)</option>
+              </select>
+              <button type="button" class="btn-sm" onclick="playBeep()">Prova</button>
+            </div>
+          </div>
           <button class="btn-primary" onclick="createNewProgram()">Crea e Imposta come Attuale</button>
         </div>
       </div>
@@ -1340,7 +1365,7 @@
             <div class="section-kicker">Aspetto</div>
             <div class="card-title">Tema</div>
           </div>
-          <span id="appVersionBadge" class="badge-progress">v1.2.3</span>
+          <span id="appVersionBadge" class="badge-progress">v1.2.4</span>
         </div>
         <div class="backup-row">
           <button type="button" id="themeBtn-night" class="btn-sm" onclick="setTheme('night')">Notte (Default)</button>
@@ -1349,34 +1374,9 @@
         </div>
       </div>
 
-      <!-- Suono Timer & Info App -->
-      <div class="card">
-        <div class="card-header-row">
-          <div>
-            <div class="section-kicker">Timer & Supporto</div>
-            <div class="card-title">Suono Recupero & Info App</div>
-          </div>
-          <span id="appVersionFooterBadge" class="badge-progress">v1.2.3</span>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="timerSoundSelect">Suono fine recupero</label>
-          <div style="display:flex; gap:8px; align-items:center;">
-            <select id="timerSoundSelect" class="select-dark" onchange="setTimerSound(this.value)">
-              <option value="beep">Beep classico</option>
-              <option value="double">Doppio bip</option>
-              <option value="bell">Campanella</option>
-              <option value="silent">Silenzioso (solo vibrazione)</option>
-            </select>
-            <button type="button" class="btn-sm" onclick="playBeep()">Prova</button>
-          </div>
-        </div>
-
-        <div style="border-top:1px solid #334155; padding-top:8px; display:flex; flex-direction:column; gap:4px;">
-          <div class="card-sub">Per segnalazioni, bug o suggerimenti scrivi a:</div>
-          <a href="mailto:tuaemail@esempio.com?subject=Feedback%20Gym%20Tracker%20v1.2.3" style="color:#38bdf8; font-weight:700; text-decoration:none; font-size:14px;">tuaemail@esempio.com</a>
-          <div class="card-sub" style="font-size:11px;">Gym Tracker • Versione <span id="appVersionFooterText">v1.2.3</span></div>
-        </div>
+      <!-- Footer discreto contatto & versione -->
+      <div class="app-footer-line">
+        <a href="mailto:ainovalabsolutions@gmail.com?subject=Feedback%20Gym%20Tracker%20v1.2.4">ainovalabsolutions@gmail.com</a> • <span id="appVersionFooterText">v1.2.4</span>
       </div>
 
     </div>
@@ -1587,6 +1587,18 @@
             <input type="text" id="editProgramNameInput" class="input-dark" onchange="updateProgramName(this.value)" />
           </div>
         </div>
+        <div class="form-group">
+          <label class="form-label" for="editProgramTimerSound">Suono fine recupero</label>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <select id="editProgramTimerSound" class="select-dark" onchange="setTimerSound(this.value)">
+              <option value="beep">Beep classico</option>
+              <option value="double">Doppio bip</option>
+              <option value="bell">Campanella</option>
+              <option value="silent">Silenzioso (solo vibrazione)</option>
+            </select>
+            <button type="button" class="btn-sm" onclick="playBeep()">Prova</button>
+          </div>
+        </div>
         <div class="section-kicker" style="margin-top:4px;">Giorni della Scheda</div>
         <div id="dayEditList" style="display:flex; flex-direction:column; gap:8px;"></div>
         <button class="btn-success" onclick="addNewDay()">+ Aggiungi Giorno</button>
@@ -1625,7 +1637,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "v1.2.3";
+    const APP_VERSION = "v1.2.4";
     const STORAGE_KEY_V3 = "gym_tracker_dashboard_v3_clean";
 
     const DEFAULT_DAYS = [
@@ -2794,6 +2806,7 @@
       addExBox.style.display = "block";
       document.getElementById("editProgramWeeksInput").value = prog.durationWeeks || 6;
       document.getElementById("editProgramNameInput").value = prog.name || "";
+      applyTimerSoundUI();
 
       const list = document.getElementById("dayEditList");
       list.innerHTML = "";
@@ -3249,16 +3262,18 @@
       const valid = ["beep", "double", "bell", "silent"];
       state.timerSound = valid.includes(soundName) ? soundName : "beep";
       saveState();
+      applyTimerSoundUI();
       playBeep();
       showToast("Suono timer aggiornato");
     }
 
     function applyTimerSoundUI() {
       ensureStateExtensions();
-      const sel = document.getElementById("timerSoundSelect");
-      if (sel) sel.value = state.timerSound || "beep";
-      const vb = document.getElementById("appVersionFooterBadge");
-      if (vb) vb.textContent = APP_VERSION;
+      const val = state.timerSound || "beep";
+      const selCreate = document.getElementById("newPlanTimerSound");
+      if (selCreate) selCreate.value = val;
+      const selEdit = document.getElementById("editProgramTimerSound");
+      if (selEdit) selEdit.value = val;
       const vt = document.getElementById("appVersionFooterText");
       if (vt) vt.textContent = APP_VERSION;
     }
@@ -3410,6 +3425,7 @@
       if (!form) return;
       const isOpen = form.style.display === "flex";
       form.style.display = isOpen ? "none" : "flex";
+      if (!isOpen) applyTimerSoundUI();
       if (btn) btn.textContent = isOpen ? "+ Nuova" : "Chiudi";
     }
 
@@ -3418,6 +3434,11 @@
       const durationWeeks = Math.max(1, Math.min(52, parseInt(document.getElementById("newPlanWeeks")?.value, 10) || 6));
       const goal = (document.getElementById("newPlanGoal")?.value || "").trim();
       const tpl = document.getElementById("newPlanTemplate")?.value || "empty_2";
+      const selectedSound = document.getElementById("newPlanTimerSound")?.value;
+      if (selectedSound) {
+        const valid = ["beep", "double", "bell", "silent"];
+        state.timerSound = valid.includes(selectedSound) ? selectedSound : "beep";
+      }
       const currentActive = getActiveProgram();
 
       if (currentActive && !confirm(`Creare "${name}" archivierà la scheda attuale "${currentActive.name}". Continuare?`)) {
