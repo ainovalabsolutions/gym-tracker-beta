@@ -338,15 +338,16 @@
       border: 1px solid #334155;
       border-radius: 8px;
       color: #cbd5e1;
-      padding: 6px 2px;
+      padding: 5px 2px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       gap: 2px;
-      min-height: 40px;
+      min-height: 44px;
     }
 
     .cal-day-btn.empty {
@@ -355,21 +356,35 @@
       cursor: default;
     }
 
-    .cal-day-btn.has-session {
+    .cal-day-btn.has-workout {
       border-color: #10b981;
       background: #06281e;
       color: #ecfdf5;
+    }
+
+    .cal-day-btn.has-weight {
+      border-color: #38bdf8;
+      background: #0b2239;
+      color: #e0f2fe;
+    }
+
+    .cal-day-btn.has-both {
+      border-color: #a78bfa;
+      background: linear-gradient(180deg, #06281e 0%, #0b2239 100%);
+      color: #f8fafc;
     }
 
     .cal-day-btn.selected {
       box-shadow: 0 0 0 2px #38bdf8;
     }
 
-    .cal-dot {
-      width: 5px;
-      height: 5px;
-      border-radius: 999px;
-      background: #10b981;
+    .cal-icons-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 10px;
+      line-height: 1;
     }
 
     .detail-box {
@@ -1325,12 +1340,42 @@
             <div class="section-kicker">Aspetto</div>
             <div class="card-title">Tema</div>
           </div>
-          <span id="appVersionBadge" class="badge-progress">v1.2.1</span>
+          <span id="appVersionBadge" class="badge-progress">v1.2.3</span>
         </div>
         <div class="backup-row">
           <button type="button" id="themeBtn-night" class="btn-sm" onclick="setTheme('night')">Notte (Default)</button>
           <button type="button" id="themeBtn-steel" class="btn-sm" onclick="setTheme('steel')">Nero & Verde Acido</button>
           <button type="button" id="themeBtn-amber" class="btn-sm" onclick="setTheme('amber')">Viola & Giallo</button>
+        </div>
+      </div>
+
+      <!-- Suono Timer & Info App -->
+      <div class="card">
+        <div class="card-header-row">
+          <div>
+            <div class="section-kicker">Timer & Supporto</div>
+            <div class="card-title">Suono Recupero & Info App</div>
+          </div>
+          <span id="appVersionFooterBadge" class="badge-progress">v1.2.3</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="timerSoundSelect">Suono fine recupero</label>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <select id="timerSoundSelect" class="select-dark" onchange="setTimerSound(this.value)">
+              <option value="beep">Beep classico</option>
+              <option value="double">Doppio bip</option>
+              <option value="bell">Campanella</option>
+              <option value="silent">Silenzioso (solo vibrazione)</option>
+            </select>
+            <button type="button" class="btn-sm" onclick="playBeep()">Prova</button>
+          </div>
+        </div>
+
+        <div style="border-top:1px solid #334155; padding-top:8px; display:flex; flex-direction:column; gap:4px;">
+          <div class="card-sub">Per segnalazioni, bug o suggerimenti scrivi a:</div>
+          <a href="mailto:tuaemail@esempio.com?subject=Feedback%20Gym%20Tracker%20v1.2.3" style="color:#38bdf8; font-weight:700; text-decoration:none; font-size:14px;">tuaemail@esempio.com</a>
+          <div class="card-sub" style="font-size:11px;">Gym Tracker • Versione <span id="appVersionFooterText">v1.2.3</span></div>
         </div>
       </div>
 
@@ -1379,7 +1424,7 @@
             <button type="button" class="btn-sm" onclick="changeCalMonth(1)">›</button>
           </div>
         </div>
-        <div class="card-sub">I giorni evidenziati in verde hanno sessioni completate o pesate registrate</div>
+        <div class="card-sub">🏋️ Allenamento • ⚖️ Peso corporeo • Entrambi nei giorni con doppia attività</div>
         <div class="cal-grid">
           <div class="cal-dow">Lun</div>
           <div class="cal-dow">Mar</div>
@@ -1580,7 +1625,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "v1.2.1";
+    const APP_VERSION = "v1.2.3";
     const STORAGE_KEY_V3 = "gym_tracker_dashboard_v3_clean";
 
     const DEFAULT_DAYS = [
@@ -1610,6 +1655,7 @@
         updatedAt: new Date().toISOString(),
         lastSyncedAt: null,
         pendingSync: false,
+        timerSound: "beep",
         profile: {
           name: "Atleta",
           weight: "",
@@ -1686,6 +1732,7 @@
             if (!parsed.goal || typeof parsed.goal !== "object") parsed.goal = { title: "", targetDate: "", targetValue: "", startValue: "" };
             if (!Array.isArray(parsed.weightLogs)) parsed.weightLogs = [];
             if (!parsed.sessionDates || typeof parsed.sessionDates !== "object") parsed.sessionDates = {};
+            if (!parsed.timerSound) parsed.timerSound = "beep";
             if (parsed.lastSyncedAt === undefined) parsed.lastSyncedAt = null;
             if (parsed.pendingSync === undefined) parsed.pendingSync = false;
             return parsed;
@@ -1706,6 +1753,7 @@
       }
       if (typeof state.profile.avatar !== "string") state.profile.avatar = "";
       if (!state.theme) state.theme = "night";
+      if (!state.timerSound) state.timerSound = "beep";
       if (!Array.isArray(state.profile.customFields)) state.profile.customFields = [];
       if (!state.goal || typeof state.goal !== "object") state.goal = { title: "", targetDate: "", targetValue: "", startValue: "" };
       if (!Array.isArray(state.weightLogs)) state.weightLogs = [];
@@ -2223,9 +2271,14 @@
 
           if (totalDone > 0) {
             addEntry(iso, {
+              isWorkout: true,
+              recordKey: rec.key || `${prog.id}__${sKey}`,
               programId: prog.id,
               program: prog.name,
               sessionKey: sKey,
+              week: rec.week || 1,
+              dayId: rec.dayId || "day_a",
+              dayName: rec.dayName || "Giorno",
               lines: [`Sett. ${rec.week || 1} • ${rec.dayName || "Giorno"}`, ...lines],
               note: (prog.notes && prog.notes[sKey]) || ""
             });
@@ -2235,6 +2288,7 @@
 
       (state.weightLogs || []).forEach(w => {
         addEntry(w.date, {
+          isWorkout: false,
           programId: "weight",
           program: "Peso corporeo",
           sessionKey: "weight",
@@ -2269,12 +2323,24 @@
         const dd = String(d).padStart(2, "0");
         const iso = `${calYear}-${mm}-${dd}`;
         const entries = loggedMap[iso] || [];
-        const hasSession = entries.length > 0;
+
+        const hasWorkout = entries.some(e => e.isWorkout);
+        const hasWeight = entries.some(e => e.programId === "weight");
+
+        let typeClass = "";
+        if (hasWorkout && hasWeight) typeClass = " has-both";
+        else if (hasWorkout) typeClass = " has-workout";
+        else if (hasWeight) typeClass = " has-weight";
+
+        let iconsHtml = "";
+        if (hasWorkout && hasWeight) iconsHtml = `<span class="cal-icons-row">🏋️⚖️</span>`;
+        else if (hasWorkout) iconsHtml = `<span class="cal-icons-row">🏋️</span>`;
+        else if (hasWeight) iconsHtml = `<span class="cal-icons-row">⚖️</span>`;
 
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "cal-day-btn" + (hasSession ? " has-session" : "") + (selectedCalIso === iso ? " selected" : "");
-        btn.innerHTML = `<span>${d}</span>${hasSession ? `<span class="cal-dot"></span>` : ""}`;
+        btn.className = "cal-day-btn" + typeClass + (selectedCalIso === iso ? " selected" : "");
+        btn.innerHTML = `<span>${d}</span>${iconsHtml}`;
         btn.onclick = () => {
           selectedCalIso = iso;
           renderGoalCalendar();
@@ -2297,12 +2363,96 @@
         box.innerHTML = `<strong>${formatIsoDateFull(iso)}</strong><div class="card-sub">Nessuna attività o pesata registrata in questa data.</div>`;
         return;
       }
-      const itemsHtml = entries.map(en => {
+
+      const itemsHtml = entries.map((en, idx) => {
+        const icon = en.isWorkout ? "🏋️ " : (en.programId === "weight" ? "⚖️ " : "• ");
         const linesHtml = (en.lines || []).map(l => `<div>• ${escapeHtml(l)}</div>`).join("");
         const noteHtml = en.note ? `<div class="card-sub">Note: ${escapeHtml(en.note)}</div>` : "";
-        return `<div style="margin-top:4px;"><strong>${escapeHtml(en.program)}</strong>${linesHtml}${noteHtml}</div>`;
+        let controlsHtml = "";
+
+        if (en.isWorkout) {
+          const dateInputId = `calMoveDate_${iso}_${idx}`;
+          controlsHtml = `
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-top:6px;">
+              <input type="date" id="${dateInputId}" class="input-dark" style="max-width:165px; padding:5px 8px; font-size:12px;" value="${escapeHtml(iso)}" />
+              <button type="button" class="btn-sm" onclick="moveCalendarWorkoutDate('${iso}', '${escapeHtml(en.programId)}', '${escapeHtml(en.sessionKey)}', '${escapeHtml(en.recordKey)}', '${dateInputId}')">Sposta data</button>
+              <button type="button" class="btn-danger" style="padding:5px 9px; font-size:11px;" onclick="deleteCalendarWorkoutEntry('${iso}', '${escapeHtml(en.programId)}', '${escapeHtml(en.sessionKey)}', '${escapeHtml(en.recordKey)}')">Elimina seduta</button>
+            </div>
+          `;
+        }
+
+        return `<div style="margin-top:6px; padding-top:6px; border-top:1px solid #1e293b;"><strong>${icon}${escapeHtml(en.program)}</strong>${linesHtml}${noteHtml}${controlsHtml}</div>`;
       }).join("");
+
       box.innerHTML = `<strong>Dettaglio ${formatIsoDateFull(iso)}</strong>${itemsHtml}`;
+    }
+
+    function moveCalendarWorkoutDate(fromIso, programId, sessionKey, recordKey, inputId) {
+      const inp = document.getElementById(inputId);
+      const newIso = inp ? inp.value : "";
+      if (!newIso || !/^\d{4}-\d{2}-\d{2}$/.test(newIso)) {
+        showToast("Seleziona una data valida");
+        return;
+      }
+      if (newIso === fromIso) {
+        showToast("La data è già quella selezionata");
+        return;
+      }
+
+      ensureStateExtensions();
+      const srcList = state.sessionDates[fromIso] || [];
+      const recIndex = srcList.findIndex(r => (r.key || `${r.programId}__${r.sessionKey}`) === recordKey);
+      if (recIndex === -1) {
+        showToast("Seduta non trovata");
+        return;
+      }
+
+      const [moved] = srcList.splice(recIndex, 1);
+      if (srcList.length === 0) delete state.sessionDates[fromIso];
+
+      moved.recordedAt = new Date().toISOString();
+      if (!Array.isArray(state.sessionDates[newIso])) state.sessionDates[newIso] = [];
+      if (!state.sessionDates[newIso].some(r => (r.key || `${r.programId}__${r.sessionKey}`) === recordKey)) {
+        state.sessionDates[newIso].push(moved);
+      }
+
+      const prog = (state.programs || []).find(p => p.id === programId);
+      if (prog) {
+        if (!prog.sessionDatesMap || typeof prog.sessionDatesMap !== "object") prog.sessionDatesMap = {};
+        if (prog.sessionDatesMap[sessionKey] === fromIso || !prog.sessionDatesMap[sessionKey]) {
+          prog.sessionDatesMap[sessionKey] = newIso;
+        }
+      }
+
+      selectedCalIso = newIso;
+      const [y, m] = newIso.split("-").map(Number);
+      calYear = y;
+      calMonth = m - 1;
+
+      saveState();
+      renderGoalCalendar();
+      showToast(`Seduta spostata al ${formatIsoDateFull(newIso)}`);
+    }
+
+    function deleteCalendarWorkoutEntry(iso, programId, sessionKey, recordKey) {
+      if (!confirm("Rimuovere questa seduta dal calendario? (I log delle serie restano nella scheda)")) return;
+      ensureStateExtensions();
+
+      if (Array.isArray(state.sessionDates[iso])) {
+        state.sessionDates[iso] = state.sessionDates[iso].filter(
+          r => (r.key || `${r.programId}__${r.sessionKey}`) !== recordKey
+        );
+        if (state.sessionDates[iso].length === 0) delete state.sessionDates[iso];
+      }
+
+      const prog = (state.programs || []).find(p => p.id === programId);
+      if (prog && prog.sessionDatesMap && prog.sessionDatesMap[sessionKey] === iso) {
+        delete prog.sessionDatesMap[sessionKey];
+      }
+
+      saveState();
+      renderGoalCalendar();
+      showToast("Seduta rimossa dal calendario");
     }
 
     /* ==================== PESO ATTUALE & STORICO PESO ==================== */
@@ -3035,6 +3185,7 @@
           updatedAt: raw.updatedAt || new Date().toISOString(),
           lastSyncedAt: raw.lastSyncedAt || null,
           pendingSync: Boolean(raw.pendingSync),
+          timerSound: raw.timerSound || "beep",
           profile: mergedProfile,
           goal: Object.assign({ title: "", targetDate: "", targetValue: "", startValue: "" }, raw.goal || {}),
           weightLogs: Array.isArray(raw.weightLogs) ? raw.weightLogs : [],
@@ -3055,6 +3206,8 @@
       if (normalized) {
         state = normalized;
         saveState();
+        applyTheme(getCurrentTheme());
+        applyTimerSoundUI();
         renderDashboard();
         showToast("Backup ripristinato!");
       } else {
@@ -3075,7 +3228,7 @@
       reader.readAsText(file, "UTF-8");
     }
 
-    /* ==================== TIMER ==================== */
+    /* ==================== TIMER & SUONI ==================== */
     function formatTime(sec) {
       const m = Math.floor(sec / 60);
       const s = sec % 60;
@@ -3091,20 +3244,57 @@
       btn.textContent = timerRunning ? "Pausa" : "Avvia";
     }
 
+    function setTimerSound(soundName) {
+      ensureStateExtensions();
+      const valid = ["beep", "double", "bell", "silent"];
+      state.timerSound = valid.includes(soundName) ? soundName : "beep";
+      saveState();
+      playBeep();
+      showToast("Suono timer aggiornato");
+    }
+
+    function applyTimerSoundUI() {
+      ensureStateExtensions();
+      const sel = document.getElementById("timerSoundSelect");
+      if (sel) sel.value = state.timerSound || "beep";
+      const vb = document.getElementById("appVersionFooterBadge");
+      if (vb) vb.textContent = APP_VERSION;
+      const vt = document.getElementById("appVersionFooterText");
+      if (vt) vt.textContent = APP_VERSION;
+    }
+
+    function playTone(ctx, freq, startOffset, duration, type = "sine", vol = 0.16) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + startOffset);
+      gain.gain.setValueAtTime(vol, ctx.currentTime + startOffset);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + startOffset + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + startOffset);
+      osc.stop(ctx.currentTime + startOffset + duration);
+    }
+
     function playBeep() {
+      ensureStateExtensions();
+      const mode = state.timerSound || "beep";
+      if (mode === "silent") return;
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
         const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(880, ctx.currentTime);
-        gain.gain.setValueAtTime(0.15, ctx.currentTime);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.25);
+        if (ctx.state === "suspended") ctx.resume();
+
+        if (mode === "beep") {
+          playTone(ctx, 880, 0, 0.25, "sine", 0.16);
+        } else if (mode === "double") {
+          playTone(ctx, 880, 0, 0.14, "square", 0.12);
+          playTone(ctx, 1175, 0.20, 0.16, "square", 0.12);
+        } else if (mode === "bell") {
+          playTone(ctx, 1046.5, 0, 0.65, "triangle", 0.22);
+          playTone(ctx, 2093, 0, 0.45, "sine", 0.10);
+        }
       } catch (e) {}
     }
 
@@ -3203,6 +3393,7 @@
     if (verEl) verEl.textContent = APP_VERSION;
 
     applyTheme(getCurrentTheme());
+    applyTimerSoundUI();
     renderDashboard();
     updateTimerUI();
 
@@ -3455,6 +3646,7 @@
                 state = normalized;
                 localStorage.setItem(STORAGE_KEY_V3, JSON.stringify(state));
                 applyTheme(getCurrentTheme());
+                applyTimerSoundUI();
                 renderDashboard();
                 updateTimerUI();
                 updateGDriveUI("Sincronizzato", "Conflitto risolto: applicati i dati da Drive.");
@@ -3467,6 +3659,7 @@
               state = normalized;
               localStorage.setItem(STORAGE_KEY_V3, JSON.stringify(state));
               applyTheme(getCurrentTheme());
+              applyTimerSoundUI();
               renderDashboard();
               updateTimerUI();
               const nowStr = new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
