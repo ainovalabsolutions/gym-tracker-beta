@@ -727,6 +727,17 @@
     }
 
     /* Sets Grid */
+    .sets-header-row {
+      display: flex;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #94a3b8;
+      padding: 0 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
     .sets-container {
       display: flex;
       flex-direction: column;
@@ -827,6 +838,7 @@
       gap: 6px;
       width: 100%;
       min-width: 0;
+      align-items: flex-end;
     }
 
     .notes-area {
@@ -967,7 +979,7 @@
       background: #0f4c81;
     }
 
-    /* Temi (Notte / Nero & Verde Acido / Viola & Giallo) */
+    /* Temi */
     body.theme-steel {
       background-color: #050505;
       color: #f0fdf4;
@@ -1313,7 +1325,7 @@
             <div class="section-kicker">Aspetto</div>
             <div class="card-title">Tema</div>
           </div>
-          <span id="appVersionBadge" class="badge-progress">v1.2.0</span>
+          <span id="appVersionBadge" class="badge-progress">v1.2.1</span>
         </div>
         <div class="backup-row">
           <button type="button" id="themeBtn-night" class="btn-sm" onclick="setTheme('night')">Notte (Default)</button>
@@ -1367,7 +1379,7 @@
             <button type="button" class="btn-sm" onclick="changeCalMonth(1)">›</button>
           </div>
         </div>
-        <div class="card-sub">I giorni evidenziati in verde hanno sessioni o attività registrate</div>
+        <div class="card-sub">I giorni evidenziati in verde hanno sessioni completate o pesate registrate</div>
         <div class="cal-grid">
           <div class="cal-dow">Lun</div>
           <div class="cal-dow">Mar</div>
@@ -1510,7 +1522,7 @@
           <label for="sessionDateInput" class="form-label" style="white-space:nowrap; font-size:12px;">Data seduta:</label>
           <input type="date" id="sessionDateInput" class="input-dark" style="padding:5px 8px; font-size:13px;" onchange="changeSessionDate(this.value)" />
           <button type="button" id="sessionDateTodayBtn" class="btn-sm" onclick="setSessionDateToToday()">Oggi</button>
-          <button type="button" id="saveSessionCalBtn" class="btn-sm" style="background:#0d9488; border-color:#14b8a6; color:#fff;" onclick="saveSessionToCalendar()">Salva</button>
+          <button type="button" id="saveSessionCalBtn" class="btn-sm" style="background:#0d9488; border-color:#14b8a6; color:#fff;" onclick="saveSessionToCalendar()">Salva data</button>
         </div>
       </div>
 
@@ -1545,7 +1557,10 @@
 
       <!-- Session Notes -->
       <div class="card" style="margin-top:14px;">
-        <label class="form-label" for="sessionNotes">Note Seduta (Data, sonno, post-turno, gomito)</label>
+        <div class="card-header-row">
+          <label class="form-label" for="sessionNotes">Note Seduta (autosalvataggio)</label>
+          <span class="card-sub" style="font-size:11px;">Locale</span>
+        </div>
         <textarea id="sessionNotes" class="notes-area" placeholder="Es. Post turno notte, gomito ok, aumentato carico lat..." oninput="saveSessionNote(this.value)"></textarea>
       </div>
     </div>
@@ -1565,9 +1580,8 @@
   </div>
 
   <script>
-    const APP_VERSION = "v1.2.0";
+    const APP_VERSION = "v1.2.1";
     const STORAGE_KEY_V3 = "gym_tracker_dashboard_v3_clean";
-    const LEGACY_KEY_V2 = "gym_tracker_proporzioni_v2";
 
     const DEFAULT_DAYS = [
       {
@@ -1611,6 +1625,7 @@
           startValue: ""
         },
         weightLogs: [],
+        sessionDates: {},
         activeProgramId: progId,
         programs: [
           {
@@ -1627,7 +1642,9 @@
               { id: "day_a", name: "Giorno A", subtitle: "", exercises: [] }
             ],
             logs: {},
-            notes: {}
+            notes: {},
+            sessionDatesMap: {},
+            variantNames: {}
           }
         ]
       };
@@ -1668,6 +1685,7 @@
             if (!Array.isArray(parsed.profile.customFields)) parsed.profile.customFields = [];
             if (!parsed.goal || typeof parsed.goal !== "object") parsed.goal = { title: "", targetDate: "", targetValue: "", startValue: "" };
             if (!Array.isArray(parsed.weightLogs)) parsed.weightLogs = [];
+            if (!parsed.sessionDates || typeof parsed.sessionDates !== "object") parsed.sessionDates = {};
             if (parsed.lastSyncedAt === undefined) parsed.lastSyncedAt = null;
             if (parsed.pendingSync === undefined) parsed.pendingSync = false;
             return parsed;
@@ -1740,8 +1758,8 @@
       return state.programs.find(p => p.id === viewingProgramId) || getActiveProgram();
     }
 
-    /* ==================== NAVIGATION ==================== */
-    function switchToSubView(viewName) {
+    /* ==================== NAVIGATION & HISTORY ==================== */
+    function switchToSubView(viewName, pushHistory = true) {
       ["dashboardView", "workoutView", "goalCalendarView", "chartsView", "weightHistoryView"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.remove("active");
@@ -1756,7 +1774,21 @@
       }
       activeView = viewName;
       window.scrollTo(0, 0);
+
+      if (pushHistory && viewName !== "dashboard") {
+        try {
+          history.pushState({ view: viewName }, "");
+        } catch (e) {}
+      }
     }
+
+    window.addEventListener("popstate", () => {
+      if (activeView !== "dashboard") {
+        editMode = false;
+        switchToSubView("dashboard", false);
+        renderDashboard();
+      }
+    });
 
     function getSessionDateIso(prog, week, dayId) {
       ensureStateExtensions();
@@ -1802,12 +1834,6 @@
       if (showMsg) showToast(`Data seduta: ${formatIsoDateFull(iso)}`);
     }
 
-    function recordWorkoutSessionDate(prog, day) {
-      if (!prog || !day || prog.id !== state.activeProgramId) return;
-      const existing = (prog.sessionDatesMap && prog.sessionDatesMap[getSessionKey(prog.currentWeek, day.id)]) || todayIso();
-      setSessionDateForCurrent(prog, day, existing, false);
-    }
-
     function changeSessionDate(val) {
       const prog = getViewingProgram();
       if (!prog || isReadOnlyMode()) return;
@@ -1835,18 +1861,13 @@
       const inp = document.getElementById("sessionDateInput");
       const iso = (inp && inp.value) ? inp.value : todayIso();
       setSessionDateForCurrent(prog, day, iso, false);
-      showToast(`Seduta salvata nel calendario (${formatIsoDateFull(iso)})`);
+      showToast(`Data seduta salvata (${formatIsoDateFull(iso)})`);
     }
 
     function openProgramWorkout(progId) {
       viewingProgramId = progId;
       editMode = false;
       switchToSubView("workout");
-      const prog = getViewingProgram();
-      if (prog && prog.id === state.activeProgramId) {
-        const day = getCurrentDay(prog);
-        if (day) recordWorkoutSessionDate(prog, day);
-      }
       renderWorkoutView();
     }
 
@@ -1882,7 +1903,7 @@
 
     function backToDashboard() {
       editMode = false;
-      switchToSubView("dashboard");
+      switchToSubView("dashboard", false);
       renderDashboard();
     }
 
@@ -2117,7 +2138,6 @@
       state.profile.avatar = draftAvatar || "";
 
       if (weightStr === "") {
-        // Campo svuotato: recupera l'ultimo log valido o mantieni vuoto senza NaN
         const latest = getLatestWeightEntry();
         state.profile.weight = latest ? String(latest.weight) : "";
       } else {
@@ -2137,15 +2157,20 @@
     /* ==================== OBIETTIVO & CALENDARIO ==================== */
     function saveMainGoal() {
       ensureStateExtensions();
-      state.goal = {
-        title: document.getElementById("goalTitleInput").value.trim(),
-        targetDate: document.getElementById("goalDateInput").value,
-        targetValue: document.getElementById("goalTargetNumInput").value.trim(),
-        startValue: document.getElementById("goalStartNumInput").value.trim()
-      };
+      const title = document.getElementById("goalTitleInput").value.trim();
+      const targetDate = document.getElementById("goalDateInput").value;
+      const targetValue = document.getElementById("goalTargetNumInput").value.trim();
+      const startValue = document.getElementById("goalStartNumInput").value.trim();
+
+      const hadGoal = Boolean(state.goal?.title || state.goal?.targetDate);
+      if (!title && !targetDate && hadGoal && !confirm("Vuoi cancellare l'obiettivo principale attuale?")) {
+        return;
+      }
+
+      state.goal = { title, targetDate, targetValue, startValue };
       saveState();
       renderGoalCalendar();
-      showToast("Obiettivo aggiornato");
+      showToast(title || targetDate ? "Obiettivo aggiornato" : "Obiettivo rimosso");
     }
 
     function changeCalMonth(delta) {
@@ -2155,72 +2180,70 @@
       renderGoalCalendar();
     }
 
+    function hasValidSetMetrics(setObj) {
+      if (!setObj) return false;
+      const w = parseFloat(String(setObj.weight || "").replace(",", "."));
+      const r = parseFloat(String(setObj.reps || "").replace(",", "."));
+      return (!isNaN(w) && w > 0) || (!isNaN(r) && r > 0);
+    }
+
     function collectLoggedDatesMap() {
       const map = {};
-      (state.programs || []).forEach(prog => {
-        const logs = prog.logs || {};
-        const notes = prog.notes || {};
-        Object.keys(logs).forEach(sKey => {
-          const dayLog = logs[sKey] || {};
-          let hasAnySet = false;
-          const summaryLines = [];
-          Object.keys(dayLog).forEach(exId => {
-            const sets = dayLog[exId] || [];
-            const doneCount = sets.filter(s => s && s.done).length;
-            if (doneCount > 0 || sets.some(s => s && (s.weight || s.reps))) {
-              hasAnySet = true;
-              const exObj = (prog.days || []).flatMap(d => d.exercises || []).find(e => e.id === exId);
-              summaryLines.push(`${exObj ? exObj.name : exId}: ${doneCount}/${sets.length} serie`);
-            }
-          });
-          if (hasAnySet) {
-            const iso = prog.startDate ? parseItalianDateToIso(prog.startDate) : todayIso();
-            if (!map[iso]) map[iso] = [];
-            map[iso].push({ program: prog.name, sessionKey: sKey, lines: summaryLines, note: notes[sKey] || "" });
-          }
-        });
-      });
+      const seenPerDate = {};
+
+      function addEntry(iso, entry) {
+        if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return;
+        if (!map[iso]) map[iso] = [];
+        if (!seenPerDate[iso]) seenPerDate[iso] = new Set();
+        const key = `${entry.programId || entry.program}__${entry.sessionKey}__${entry.lines.join("|")}`;
+        if (seenPerDate[iso].has(key)) return;
+        seenPerDate[iso].add(key);
+        map[iso].push(entry);
+      }
 
       Object.keys(state.sessionDates || {}).forEach(iso => {
         const list = state.sessionDates[iso] || [];
         list.forEach(rec => {
           const prog = (state.programs || []).find(p => p.id === rec.programId);
+          if (!prog) return;
           const sKey = rec.sessionKey || getSessionKey(rec.week || 1, rec.dayId || "day_a");
-          const note = (prog && prog.notes && prog.notes[sKey]) ? prog.notes[sKey] : "";
-          const lines = [`Sett. ${rec.week || 1} • ${rec.dayName || "Giorno"}`];
-          if (prog && prog.logs && prog.logs[sKey]) {
-            const dayLog = prog.logs[sKey];
-            Object.keys(dayLog).forEach(exId => {
-              const sets = dayLog[exId] || [];
-              const doneCount = sets.filter(s => s && s.done).length;
-              if (doneCount > 0) {
-                const exObj = (prog.days || []).flatMap(d => d.exercises || []).find(e => e.id === exId);
-                lines.push(`${exObj ? exObj.name : exId}: ${doneCount}/${sets.length} serie`);
-              }
+          const dayLog = (prog.logs && prog.logs[sKey]) || {};
+          const lines = [];
+          let totalDone = 0;
+
+          Object.keys(dayLog).forEach(exId => {
+            const sets = dayLog[exId] || [];
+            const doneCount = sets.filter(s => s && s.done && hasValidSetMetrics(s)).length;
+            if (doneCount > 0) {
+              totalDone += doneCount;
+              const exObj = (prog.days || []).flatMap(d => d.exercises || []).find(e => e.id === exId);
+              lines.push(`${exObj ? exObj.name : exId}: ${doneCount}/${sets.length} serie`);
+            }
+          });
+
+          if (totalDone > 0) {
+            addEntry(iso, {
+              programId: prog.id,
+              program: prog.name,
+              sessionKey: sKey,
+              lines: [`Sett. ${rec.week || 1} • ${rec.dayName || "Giorno"}`, ...lines],
+              note: (prog.notes && prog.notes[sKey]) || ""
             });
-          }
-          if (!map[iso]) map[iso] = [];
-          const already = map[iso].some(x => x.sessionKey === sKey && x.program === (rec.programName || (prog && prog.name)));
-          if (!already) {
-            map[iso].push({ program: rec.programName || (prog ? prog.name : "Allenamento"), sessionKey: sKey, lines, note });
           }
         });
       });
 
       (state.weightLogs || []).forEach(w => {
-        if (!map[w.date]) map[w.date] = [];
-        map[w.date].push({ program: "Peso corporeo", sessionKey: "weight", lines: [`Rilevazione peso: ${w.weight} kg`], note: "" });
+        addEntry(w.date, {
+          programId: "weight",
+          program: "Peso corporeo",
+          sessionKey: "weight",
+          lines: [`Rilevazione peso: ${w.weight} kg`],
+          note: ""
+        });
       });
 
       return map;
-    }
-
-    function parseItalianDateToIso(itDate) {
-      if (!itDate || typeof itDate !== "string") return todayIso();
-      if (itDate.includes("-")) return itDate.slice(0, 10);
-      const parts = itDate.split("/");
-      if (parts.length === 3) return `${parts[2]}-${parts[1].padStart(2, "0")}-${parts[0].padStart(2, "0")}`;
-      return todayIso();
     }
 
     function renderGoalCalendar() {
@@ -2606,7 +2629,6 @@
         btn.textContent = day.name;
         btn.onclick = () => {
           prog.currentDayId = day.id;
-          if (prog.id === state.activeProgramId) recordWorkoutSessionDate(prog, day);
           saveState();
           renderWorkoutView();
         };
@@ -2658,7 +2680,14 @@
         const card = document.createElement("div");
         card.className = "ex-card" + (allDone ? " completed" : "");
 
-        let setsHtml = "";
+        let setsHtml = `
+          <div class="sets-header-row">
+            <span style="width:24px; text-align:center;">Ser</span>
+            <span style="flex:1; text-align:center;">Peso (kg)</span>
+            <span style="flex:1; text-align:center;">Ripetizioni</span>
+            <span style="width:38px; text-align:center;">Ok</span>
+          </div>
+        `;
         for (let i = 0; i < ex.sets; i++) {
           const s = setsData[i];
           const prevS = prevSetsData && prevSetsData[i] ? prevSetsData[i] : null;
@@ -2687,16 +2716,29 @@
         if (editMode && !readOnly) {
           editHtml = `
             <div class="ex-edit-box">
-              <div class="ex-edit-row">
+              <div class="form-group">
+                <label class="form-label">Nome esercizio</label>
                 <input type="text" class="input-dark" value="${escapeHtml(ex.name)}" placeholder="Nome esercizio" onchange="updateExerciseMeta('${ex.id}', 'name', this.value)" />
               </div>
               <div class="ex-edit-row">
-                <input type="text" class="input-dark" value="${escapeHtml(ex.muscle)}" placeholder="Distretto" onchange="updateExerciseMeta('${ex.id}', 'muscle', this.value)" />
-                <input type="number" class="input-dark" style="max-width:75px;" value="${ex.sets}" min="1" max="10" onchange="updateExerciseMeta('${ex.id}', 'sets', parseInt(this.value, 10) || 3)" />
+                <div class="form-group" style="flex:1;">
+                  <label class="form-label">Distretto</label>
+                  <input type="text" class="input-dark" value="${escapeHtml(ex.muscle)}" placeholder="Distretto" onchange="updateExerciseMeta('${ex.id}', 'muscle', this.value)" />
+                </div>
+                <div class="form-group" style="max-width:82px;">
+                  <label class="form-label">Serie</label>
+                  <input type="number" class="input-dark" value="${ex.sets}" min="1" max="10" onchange="updateExerciseMeta('${ex.id}', 'sets', parseInt(this.value, 10) || 3)" />
+                </div>
               </div>
               <div class="ex-edit-row">
-                <input type="text" class="input-dark" value="${escapeHtml(ex.repsTarget)}" placeholder="Target reps" onchange="updateExerciseMeta('${ex.id}', 'repsTarget', this.value)" />
-                <input type="number" class="input-dark" style="max-width:85px;" value="${ex.restSec}" step="5" onchange="updateExerciseMeta('${ex.id}', 'restSec', parseInt(this.value, 10) || 60)" />
+                <div class="form-group" style="flex:1;">
+                  <label class="form-label">Target rip</label>
+                  <input type="text" class="input-dark" value="${escapeHtml(ex.repsTarget)}" placeholder="Target reps" onchange="updateExerciseMeta('${ex.id}', 'repsTarget', this.value)" />
+                </div>
+                <div class="form-group" style="max-width:92px;">
+                  <label class="form-label">Rec (s)</label>
+                  <input type="number" class="input-dark" value="${ex.restSec}" step="5" onchange="updateExerciseMeta('${ex.id}', 'restSec', parseInt(this.value, 10) || 60)" />
+                </div>
                 <button class="btn-danger" onclick="deleteExercise('${ex.id}')">Elimina</button>
               </div>
             </div>
@@ -2749,8 +2791,17 @@
       const sets = getExerciseLog(prog, prog.currentWeek, day.id, ex.id, ex.sets);
       const setObj = sets[setIdx];
       if (!setObj) return;
+
+      if (!setObj.done && !hasValidSetMetrics(setObj)) {
+        showToast("Inserisci kg o ripetizioni prima di spuntare");
+        return;
+      }
+
       setObj.done = !setObj.done;
-      if (setObj.done && prog.id === state.activeProgramId) recordWorkoutSessionDate(prog, day);
+      if (setObj.done && prog.id === state.activeProgramId) {
+        const iso = getSessionDateIso(prog, prog.currentWeek, day.id);
+        setSessionDateForCurrent(prog, day, iso, false);
+      }
       saveState();
       renderExercises(prog, false);
       updateProgressBadge(prog);
@@ -2842,12 +2893,36 @@
 
     function deleteDay(dayId) {
       const prog = getViewingProgram();
-      if (prog.days.length <= 1 || !confirm("Vuoi eliminare questo giorno dalla scheda?")) return;
+      if (!prog || prog.days.length <= 1) {
+        showToast("Deve restare almeno un giorno");
+        return;
+      }
+      const target = prog.days.find(d => d.id === dayId);
+      if (!target || !confirm(`Eliminare "${target.name}" e i relativi log di questa scheda?`)) return;
+
       prog.days = prog.days.filter(d => d.id !== dayId);
       if (prog.currentDayId === dayId) prog.currentDayId = prog.days[0].id;
+
+      const suffix = `_${dayId}`;
+      ["logs", "notes", "sessionDatesMap", "variantNames"].forEach(bucket => {
+        if (prog[bucket] && typeof prog[bucket] === "object") {
+          Object.keys(prog[bucket]).forEach(k => {
+            if (k.endsWith(suffix)) delete prog[bucket][k];
+          });
+        }
+      });
+      if (state.sessionDates && typeof state.sessionDates === "object") {
+        Object.keys(state.sessionDates).forEach(iso => {
+          state.sessionDates[iso] = (state.sessionDates[iso] || []).filter(
+            rec => !(rec.programId === prog.id && rec.dayId === dayId)
+          );
+          if (state.sessionDates[iso].length === 0) delete state.sessionDates[iso];
+        });
+      }
+
       saveState();
       renderWorkoutView();
-      showToast("Giorno eliminato");
+      showToast(`Giorno "${target.name}" eliminato`);
     }
 
     function updateExerciseMeta(exId, field, value) {
@@ -2867,6 +2942,7 @@
     }
 
     function deleteExercise(exId) {
+      if (!confirm("Eliminare questo esercizio dalla scheda?")) return;
       const prog = getViewingProgram();
       const day = getCurrentDay(prog);
       day.exercises = day.exercises.filter(e => e.id !== exId);
@@ -3152,8 +3228,12 @@
       const goal = (document.getElementById("newPlanGoal")?.value || "").trim();
       const tpl = document.getElementById("newPlanTemplate")?.value || "empty_2";
       const currentActive = getActiveProgram();
-      let days = [];
 
+      if (currentActive && !confirm(`Creare "${name}" archivierà la scheda attuale "${currentActive.name}". Continuare?`)) {
+        return;
+      }
+
+      let days = [];
       if (tpl === "clone_current" && currentActive && Array.isArray(currentActive.days)) days = JSON.parse(JSON.stringify(currentActive.days));
       else if (tpl === "default_base") days = JSON.parse(JSON.stringify(DEFAULT_DAYS));
       else if (tpl === "empty_3") days = [
@@ -3171,7 +3251,7 @@
       const newProg = {
         id: "prog_" + Date.now(), name, goal, durationWeeks,
         startDate: todayFormatted(), endDate: null, status: "active",
-        currentWeek: 1, currentDayId: days[0]?.id || "day_a", days, logs: {}, notes: {}
+        currentWeek: 1, currentDayId: days[0]?.id || "day_a", days, logs: {}, notes: {}, sessionDatesMap: {}, variantNames: {}
       };
 
       state.programs.unshift(newProg);
