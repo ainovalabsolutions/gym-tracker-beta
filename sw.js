@@ -1,4 +1,4 @@
-const CACHE_NAME = "gym-tracker-v7";
+const CACHE_NAME = "gym-tracker-v18-prod";
 const ASSETS = [
   "./manifest.json",
   "./icon-192.png",
@@ -27,8 +27,14 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first per HTML / navigazione così vedi subito le patch
-  if (req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith(".html")) {
+  const isCodeOrHtml =
+    req.mode === "navigate" ||
+    url.pathname.endsWith("/") ||
+    url.pathname.endsWith(".html") ||
+    url.pathname.endsWith(".js") ||
+    url.pathname.endsWith(".css");
+
+  if (isCodeOrHtml) {
     event.respondWith(
       fetch(req)
         .then((res) => {
@@ -41,7 +47,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache-first per asset statici locali
   event.respondWith(
     caches.match(req).then((cached) => cached || fetch(req))
   );
