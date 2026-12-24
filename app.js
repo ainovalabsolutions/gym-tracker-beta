@@ -2461,6 +2461,17 @@ function zeroBuilderRest(dayIdx, exIdx) {
   showToast("Recupero azzerato (0s)");
 }
 
+
+function toggleBuilderDays() {
+  const c = document.getElementById("builderDaysContainer");
+  const btn = document.getElementById("toggleBuilderDaysBtn");
+  if (!c) return;
+  const open = c.style.display === "flex";
+  c.style.display = open ? "none" : "flex";
+  if (btn) btn.textContent = open ? "Mostra giorni ed esercizi" : "Nascondi giorni ed esercizi";
+  if (!open) renderProgramBuilder();
+}
+
 function renderProgramBuilder() {
   const container = document.getElementById("builderDaysContainer");
   if (!container) return;

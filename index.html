@@ -12,7 +12,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <link rel="stylesheet" href="style.css?v=22" />
+  <link rel="stylesheet" href="style.css?v=23" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -155,7 +155,8 @@
             <button type="button" class="btn-sm" onclick="playBeep()">Prova</button>
           </div>
         </div>
-        <div id="builderDaysContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
+        <div id="builderDaysContainer" style="display:none; flex-direction:column; gap:8px;"></div>
+        <button type="button" id="toggleBuilderDaysBtn" class="btn-sm" onclick="toggleBuilderDays()">Mostra giorni ed esercizi</button>
         <div class="form-row-2">
           <button type="button" class="btn-sm" onclick="addBuilderDay()">+ Giorno</button>
           <button type="button" class="btn-primary" onclick="createAndOpenProgram()">Crea e Apri</button>
@@ -586,7 +587,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=22"></script>
-  <script src="drive-sync.js?v=22"></script>
+  <script src="app.js?v=23"></script>
+  <script src="drive-sync.js?v=23"></script>
 </body>
 </html>

@@ -1439,3 +1439,74 @@ body.theme-crimson .custom-field-val {
   color: #111827;
   font-weight: 700;
 }
+
+
+.toast {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translate(-50%, -140%);
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid #475569;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  z-index: 200;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  white-space: nowrap;
+}
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+body.theme-crimson .toast,
+body.theme-day .toast {
+  background: #1f2226;
+  color: #ffffff;
+  border-color: #dc2626;
+}
+
+
+/* Fix nomi schede in Lista Schede & Storico su temi chiari */
+body.theme-crimson #allPlansList .history-item div[style*="color:#f8fafc"],
+body.theme-day #allPlansList .history-item div[style*="color:#f8fafc"],
+body.theme-crimson #historyList .history-item div[style*="color:#f8fafc"],
+body.theme-day #historyList .history-item div[style*="color:#f8fafc"] {
+  color: #111827 !important;
+}
+body.theme-crimson .history-item,
+body.theme-day .history-item {
+  background: #f8f9fa;
+  border-color: #d1d5db;
+  color: #111827;
+}
+body.theme-crimson .active-pill {
+  background: #fef2f2;
+  color: #b91c1c;
+  border-color: #dc2626;
+}
+body.theme-day .active-pill {
+  background: #e8f0fe;
+  color: #1a73e8;
+  border-color: #1a73e8;
+}
+/* Evita sfondi scuri residui su temi chiari */
+body.theme-crimson .app-container,
+body.theme-day .app-container {
+  background: transparent;
+}
+body.theme-day .top-header-bar,
+body.theme-day .header {
+  background: #ffffff;
+  border-color: #dadce0;
+  color: #202124;
+}
+body.theme-day .bottom-nav-bar {
+  background: #ffffff;
+  border-color: #dadce0;
+}

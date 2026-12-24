@@ -1,4 +1,4 @@
-const CACHE_NAME = "gym-tracker-v22-giorno";
+const CACHE_NAME = "gym-tracker-v23-polish";
 const ASSETS = [
   "./manifest.json",
   "./icon-192.png",
