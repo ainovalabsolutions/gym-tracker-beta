@@ -993,430 +993,148 @@
     }
 
     /* Temi */
-    body.theme-steel {
-      background-color: #050505;
-      color: #f0fdf4;
-    }
-    body.theme-steel .section-kicker,
-    body.theme-steel .badge-progress,
-    body.theme-steel .weight-big-val,
-    body.theme-steel .ex-muscle,
-    body.theme-steel .timer-display,
-    body.theme-steel .avatar-box {
-      color: #a3e635;
-      border-color: #84cc16;
-    }
-    body.theme-steel .card,
-    body.theme-steel .header,
-    body.theme-steel .day-tab,
-    body.theme-steel .ex-card,
-    body.theme-steel .edit-panel {
-      background: #111111;
-      border-color: #262626;
-    }
-    body.theme-steel .card.highlight {
-      background: linear-gradient(180deg, #16220a 0%, #111111 100%);
-      border-color: #84cc16;
-    }
-    body.theme-steel .btn-primary,
-    body.theme-steel .t-btn.primary,
-    body.theme-steel .day-tab.active,
-    body.theme-steel .btn-sm.active {
-      background: #65a30d;
-      border-color: #a3e635;
-      color: #050505;
-    }
-    body.theme-steel .progress-fill {
-      background: #a3e635;
-    }
-    body.theme-steel .input-dark,
-    body.theme-steel .select-dark,
-    body.theme-steel .week-select,
-    body.theme-steel .notes-area,
-    body.theme-steel .stat-box,
-    body.theme-steel .goal-banner,
-    body.theme-steel .weight-inline-box,
-    body.theme-steel .custom-field-box,
-    body.theme-steel .history-item,
-    body.theme-steel .weight-log-row,
-    body.theme-steel .chart-box,
-    body.theme-steel .detail-box,
-    body.theme-steel .set-row,
-    body.theme-steel .timer-bar {
-      background: #050505;
-      border-color: #262626;
-    }
-
-    body.theme-amber {
-      background-color: #160a24;
-      color: #fefce8;
-    }
-    body.theme-amber .section-kicker,
-    body.theme-amber .badge-progress,
-    body.theme-amber .weight-big-val,
-    body.theme-amber .ex-muscle,
-    body.theme-amber .timer-display,
-    body.theme-amber .avatar-box {
-      color: #facc15;
-      border-color: #eab308;
-    }
-    body.theme-amber .card,
-    body.theme-amber .header,
-    body.theme-amber .day-tab,
-    body.theme-amber .ex-card,
-    body.theme-amber .edit-panel {
-      background: #24123b;
-      border-color: #4c2673;
-    }
-    body.theme-amber .card.highlight {
-      background: linear-gradient(180deg, #3b1d5e 0%, #24123b 100%);
-      border-color: #facc15;
-    }
-    body.theme-amber .btn-primary,
-    body.theme-amber .t-btn.primary,
-    body.theme-amber .day-tab.active,
-    body.theme-amber .btn-sm.active {
-      background: #ca8a04;
-      border-color: #fde047;
-      color: #160a24;
-    }
-    body.theme-amber .progress-fill {
-      background: #facc15;
-    }
-    body.theme-amber .input-dark,
-    body.theme-amber .select-dark,
-    body.theme-amber .week-select,
-    body.theme-amber .notes-area,
-    body.theme-amber .stat-box,
-    body.theme-amber .goal-banner,
-    body.theme-amber .weight-inline-box,
-    body.theme-amber .custom-field-box,
-    body.theme-amber .history-item,
-    body.theme-amber .weight-log-row,
-    body.theme-amber .chart-box,
-    body.theme-amber .detail-box,
-    body.theme-amber .set-row,
-    body.theme-amber .timer-bar {
-      background: #160a24;
-      border-color: #4c2673;
-    }
-
-    .toast {
-      position: fixed;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #10b981;
-      color: #052e16;
-      font-weight: 700;
-      font-size: 13px;
-      padding: 8px 16px;
-      border-radius: 999px;
-      z-index: 200;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
-      white-space: nowrap;
-      max-width: 90vw;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .toast.show {
-      opacity: 1;
-    }
-
-    /* Plan Builder & Methods */
-    .builder-day-card {
-      background: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .builder-ex-card {
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .method-pill {
-      display: inline-block;
-      font-size: 10px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-      color: #facc15;
-      background: #2a210c;
-      border: 1px solid #b45309;
-      border-radius: 999px;
-      padding: 2px 7px;
-      white-space: nowrap;
-    }
-    .active-pill {
-      display: inline-block;
-      font-size: 10px;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: #052e16;
-      background: #10b981;
-      border-radius: 999px;
-      padding: 2px 7px;
-      white-space: nowrap;
-    }
-    .builder-check-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      color: #cbd5e1;
-      cursor: pointer;
-    }
-    .builder-check-row input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
-      accent-color: #38bdf8;
-    }
-
-    /* Superserie & Reorder v1.3.2 */
-    .ss-group-card {
-      border-left: 4px solid #facc15 !important;
-      background: linear-gradient(90deg, rgba(250, 204, 21, 0.08) 0%, #1e293b 28%) !important;
-    }
-    .ss-connector {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 11px;
-      font-weight: 800;
-      color: #facc15;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      padding: 0 8px;
-      margin: -6px 0;
-    }
-    .ss-connector::before,
-    .ss-connector::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      background: rgba(250, 204, 21, 0.35);
-    }
-    .compact-ex-card {
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .compact-ex-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .compact-ex-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
-    .btn-ss {
-      background: #2a210c;
-      border: 1px solid #eab308;
-      color: #facc15;
-      border-radius: 8px;
-      padding: 5px 9px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .btn-ss-unlink {
-      background: #334155;
-      border: 1px solid #94a3b8;
-      color: #f8fafc;
-      border-radius: 8px;
-      padding: 5px 9px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    /* Per-exercise session note */
-    .ex-session-note-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      margin-top: 4px;
-      padding-top: 6px;
-      border-top: 1px dashed #334155;
-    }
-    .ex-session-note-label {
-      font-size: 11px;
-      font-weight: 700;
-      color: #94a3b8;
-    }
-    .ex-session-note-input {
-      width: 100%;
-      background: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 8px;
-      color: #f8fafc;
-      padding: 7px 9px;
-      font-size: 13px;
-      min-height: 38px;
-      resize: vertical;
-      font-family: inherit;
-    }
-    .ex-prev-note-hint {
-      font-size: 11px;
-      color: #94a3b8;
-      font-style: italic;
-    }
-
-.cal-day-btn.has-note { border-color: #38bdf8; }
-
-.top-nav-shell {
-  background: #1e293b;
-  border: 1px solid #334155;
-  border-radius: 14px;
-  padding: 10px 12px;
-  margin-bottom: 12px;
+    
+/* Criterio ordinato e professionale per i campi profilo creati dall'utente */
+.custom-fields-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.custom-field-box {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-}
-.top-nav-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.brand-title {
-  font-size: 17px;
-  font-weight: 800;
-  color: #f8fafc;
-}
-.icon-dock-row {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 6px;
-}
-.dock-btn {
-  background: #0f172a;
-  border: 1px solid #334155;
+  justify-content: center;
+  min-height: 54px;
+  padding: 9px 11px;
   border-radius: 10px;
-  padding: 7px 4px;
-  color: #e2e8f0;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  min-width: 0;
-}
-.dock-btn:active {
-  border-color: #38bdf8;
-}
-.dock-ico {
-  font-size: 16px;
-  line-height: 1.1;
-}
-.dock-lbl {
-  font-size: 10px;
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
-}
-.order-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: #0f172a;
-  border: 1px solid #334155;
-  border-radius: 8px;
-  padding: 7px 10px;
-  font-size: 13px;
+  text-align: left;
 }
 
-.top-header-bar {
-  background: #1e293b;
-  border: 1px solid #334155;
-  border-radius: 14px;
-  padding: 12px 14px;
-  margin-bottom: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* ===== TEMA 2: NERO & VERDE ACIDO (rafforzato e professionale) ===== */
+body.theme-steel {
+  background-color: #0b0e11;
+  color: #e6edf3;
 }
-.bottom-nav-bar {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  width: 100%;
-  background: #0f172a;
-  border-top: 1px solid #334155;
-  padding: 6px 10px;
-  z-index: 95;
-  display: flex;
-  justify-content: center;
+body.theme-steel .section-kicker,
+body.theme-steel .badge-progress,
+body.theme-steel .weight-big-val,
+body.theme-steel .ex-muscle,
+body.theme-steel .timer-display,
+body.theme-steel .avatar-box {
+  color: #a3e635;
+  border-color: #65a30d;
 }
-.bottom-nav-inner {
-  width: 100%;
-  max-width: 540px;
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(58px, 1fr);
-  gap: 5px;
-  overflow-x: auto;
-  scrollbar-width: none;
+body.theme-steel .card,
+body.theme-steel .header,
+body.theme-steel .top-header-bar,
+body.theme-steel .day-tab,
+body.theme-steel .ex-card,
+body.theme-steel .edit-panel {
+  background: #141920;
+  border-color: #27303c;
 }
-.bottom-nav-inner::-webkit-scrollbar { display: none; }
+body.theme-steel .card.highlight {
+  background: linear-gradient(180deg, #1b2814 0%, #141920 100%);
+  border-color: #65a30d;
+}
+body.theme-steel .btn-primary,
+body.theme-steel .t-btn.primary,
+body.theme-steel .day-tab.active,
+body.theme-steel .btn-sm.active {
+  background: #84cc16;
+  border-color: #a3e635;
+  color: #0b0e11;
+  font-weight: 800;
+}
+body.theme-steel .progress-fill { background: #84cc16; }
+body.theme-steel .input-dark,
+body.theme-steel .select-dark,
+body.theme-steel .week-select,
+body.theme-steel .notes-area,
+body.theme-steel .stat-box,
+body.theme-steel .goal-banner,
+body.theme-steel .weight-inline-box,
+body.theme-steel .custom-field-box,
+body.theme-steel .history-item,
+body.theme-steel .weight-log-row,
+body.theme-steel .chart-box,
+body.theme-steel .detail-box,
+body.theme-steel .set-row,
+body.theme-steel .timer-bar,
+body.theme-steel .bottom-nav-bar,
+body.theme-steel .dock-btn,
+body.theme-steel .order-row {
+  background: #0b0e11;
+  border-color: #27303c;
+}
 
-/* Tema Grigio & Rosso (su sfondo bianco) */
+/* ===== TEMA 3: VIOLA & GIALLO (palette più elegante) ===== */
+body.theme-amber {
+  background-color: #140f1e;
+  color: #f3f0f8;
+}
+body.theme-amber .section-kicker,
+body.theme-amber .badge-progress,
+body.theme-amber .weight-big-val,
+body.theme-amber .ex-muscle,
+body.theme-amber .timer-display,
+body.theme-amber .avatar-box {
+  color: #fbbf24;
+  border-color: #d97706;
+}
+body.theme-amber .card,
+body.theme-amber .header,
+body.theme-amber .top-header-bar,
+body.theme-amber .day-tab,
+body.theme-amber .ex-card,
+body.theme-amber .edit-panel {
+  background: #1f1730;
+  border-color: #3a2d54;
+}
+body.theme-amber .card.highlight {
+  background: linear-gradient(180deg, #2d2042 0%, #1f1730 100%);
+  border-color: #d97706;
+}
+body.theme-amber .btn-primary,
+body.theme-amber .t-btn.primary,
+body.theme-amber .day-tab.active,
+body.theme-amber .btn-sm.active {
+  background: #f59e0b;
+  border-color: #fbbf24;
+  color: #140f1e;
+  font-weight: 800;
+}
+body.theme-amber .progress-fill { background: #f59e0b; }
+body.theme-amber .input-dark,
+body.theme-amber .select-dark,
+body.theme-amber .week-select,
+body.theme-amber .notes-area,
+body.theme-amber .stat-box,
+body.theme-amber .goal-banner,
+body.theme-amber .weight-inline-box,
+body.theme-amber .custom-field-box,
+body.theme-amber .history-item,
+body.theme-amber .weight-log-row,
+body.theme-amber .chart-box,
+body.theme-amber .detail-box,
+body.theme-amber .set-row,
+body.theme-amber .timer-bar,
+body.theme-amber .bottom-nav-bar,
+body.theme-amber .dock-btn,
+body.theme-amber .order-row {
+  background: #140f1e;
+  border-color: #3a2d54;
+}
+
+/* ===== TEMA 4: GRIGIO & ROSSO (base grigia, inserti bianchi e rossi) ===== */
 body.theme-crimson {
-  background-color: #ffffff;
+  background-color: #26292e;
   color: #1f2937;
 }
-body.theme-crimson .section-kicker,
-body.theme-crimson .badge-progress,
-body.theme-crimson .weight-big-val,
-body.theme-crimson .ex-muscle,
-body.theme-crimson .timer-display,
-body.theme-crimson .avatar-box,
 body.theme-crimson .brand-title,
-body.theme-crimson .card-title,
-body.theme-crimson .app-title,
-body.theme-crimson .ex-name,
-body.theme-crimson .stat-val,
-body.theme-crimson .form-label {
-  color: #111827;
-}
-body.theme-crimson .section-kicker,
-body.theme-crimson .badge-progress,
-body.theme-crimson .weight-big-val,
-body.theme-crimson .ex-muscle,
-body.theme-crimson .timer-display {
-  color: #b91c1c;
-  border-color: #dc2626;
-}
-body.theme-crimson .card-sub,
-body.theme-crimson .stat-lbl,
-body.theme-crimson .ex-note,
-body.theme-crimson .ex-orig-sub,
-body.theme-crimson .cal-dow {
-  color: #4b5563;
+body.theme-crimson .app-title {
+  color: #ffffff;
 }
 body.theme-crimson .card,
 body.theme-crimson .header,
@@ -1425,11 +1143,40 @@ body.theme-crimson .day-tab,
 body.theme-crimson .ex-card,
 body.theme-crimson .edit-panel,
 body.theme-crimson .compact-ex-card {
-  background: #f3f4f6;
+  background: #ffffff;
   border-color: #d1d5db;
+  color: #1f2937;
+}
+body.theme-crimson .top-header-bar,
+body.theme-crimson .header {
+  background: #1f2226;
+  border-color: #3f444c;
+  color: #ffffff;
+}
+body.theme-crimson .card-title,
+body.theme-crimson .ex-name,
+body.theme-crimson .stat-val,
+body.theme-crimson .form-label {
+  color: #111827;
+}
+body.theme-crimson .card-sub,
+body.theme-crimson .stat-lbl,
+body.theme-crimson .ex-note,
+body.theme-crimson .ex-orig-sub,
+body.theme-crimson .cal-dow {
+  color: #4b5563;
+}
+body.theme-crimson .section-kicker,
+body.theme-crimson .badge-progress,
+body.theme-crimson .weight-big-val,
+body.theme-crimson .ex-muscle,
+body.theme-crimson .timer-display,
+body.theme-crimson .avatar-box {
+  color: #b91c1c;
+  border-color: #dc2626;
 }
 body.theme-crimson .card.highlight {
-  background: linear-gradient(180deg, #fef2f2 0%, #f3f4f6 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #fef2f2 100%);
   border-color: #dc2626;
 }
 body.theme-crimson .btn-primary,
@@ -1441,13 +1188,11 @@ body.theme-crimson .btn-sm.active {
   color: #ffffff;
 }
 body.theme-crimson .btn-sm {
-  background: #e5e7eb;
-  border-color: #9ca3af;
+  background: #f3f4f6;
+  border-color: #d1d5db;
   color: #111827;
 }
-body.theme-crimson .progress-fill {
-  background: #dc2626;
-}
+body.theme-crimson .progress-fill { background: #dc2626; }
 body.theme-crimson .input-dark,
 body.theme-crimson .select-dark,
 body.theme-crimson .week-select,
@@ -1465,26 +1210,127 @@ body.theme-crimson .ex-session-note-input,
 body.theme-crimson .ex-inline-name-input,
 body.theme-crimson .input-wrap,
 body.theme-crimson .builder-day-card,
-body.theme-crimson .builder-ex-card {
-  background: #ffffff;
+body.theme-crimson .builder-ex-card,
+body.theme-crimson .order-row {
+  background: #f8f9fa;
   border-color: #d1d5db;
   color: #111827;
 }
-body.theme-crimson .input-wrap input {
-  color: #111827;
-}
+body.theme-crimson .input-wrap input { color: #111827; }
 body.theme-crimson .timer-bar,
 body.theme-crimson .bottom-nav-bar {
-  background: #ffffff;
-  border-color: #d1d5db;
+  background: #1f2226;
+  border-color: #3f444c;
 }
 body.theme-crimson .dock-btn {
-  background: #f3f4f6;
-  border-color: #d1d5db;
-  color: #111827;
+  background: #2f3339;
+  border-color: #4b5563;
+  color: #f9fafb;
 }
-body.theme-crimson .order-row {
+
+/* ===== TEMA 5: GOOGLE PALETTE (Material Light: Blue #1a73e8, Red #ea4335, Yellow #fbbc04, Green #34a853) ===== */
+body.theme-google {
+  background-color: #f8f9fa;
+  color: #202124;
+}
+body.theme-google .brand-title,
+body.theme-google .app-title,
+body.theme-google .card-title,
+body.theme-google .ex-name,
+body.theme-google .stat-val,
+body.theme-google .form-label {
+  color: #202124;
+}
+body.theme-google .card-sub,
+body.theme-google .stat-lbl,
+body.theme-google .ex-note,
+body.theme-google .ex-orig-sub,
+body.theme-google .cal-dow {
+  color: #5f6368;
+}
+body.theme-google .card,
+body.theme-google .header,
+body.theme-google .top-header-bar,
+body.theme-google .day-tab,
+body.theme-google .ex-card,
+body.theme-google .edit-panel,
+body.theme-google .compact-ex-card {
   background: #ffffff;
-  border-color: #d1d5db;
-  color: #111827;
+  border-color: #dadce0;
+  color: #202124;
+}
+body.theme-google .card.highlight {
+  background: linear-gradient(180deg, #e8f0fe 0%, #ffffff 100%);
+  border-color: #1a73e8;
+}
+body.theme-google .section-kicker,
+body.theme-google .ex-muscle,
+body.theme-google .weight-big-val {
+  color: #1a73e8;
+}
+body.theme-google .badge-progress {
+  color: #137333;
+  background: #e6f4ea;
+  border-color: #34a853;
+}
+body.theme-google .timer-display {
+  color: #ea4335;
+}
+body.theme-google .avatar-box {
+  color: #1a73e8;
+  border-color: #1a73e8;
+  background: #e8f0fe;
+}
+body.theme-google .btn-primary,
+body.theme-google .t-btn.primary,
+body.theme-google .day-tab.active,
+body.theme-google .btn-sm.active {
+  background: #1a73e8;
+  border-color: #1a73e8;
+  color: #ffffff;
+}
+body.theme-google .btn-success {
+  background: #34a853;
+  border-color: #137333;
+  color: #ffffff;
+}
+body.theme-google .btn-sm {
+  background: #f1f3f4;
+  border-color: #dadce0;
+  color: #202124;
+}
+body.theme-google .progress-fill { background: #1a73e8; }
+body.theme-google .input-dark,
+body.theme-google .select-dark,
+body.theme-google .week-select,
+body.theme-google .notes-area,
+body.theme-google .stat-box,
+body.theme-google .goal-banner,
+body.theme-google .weight-inline-box,
+body.theme-google .custom-field-box,
+body.theme-google .history-item,
+body.theme-google .weight-log-row,
+body.theme-google .chart-box,
+body.theme-google .detail-box,
+body.theme-google .set-row,
+body.theme-google .ex-session-note-input,
+body.theme-google .ex-inline-name-input,
+body.theme-google .input-wrap,
+body.theme-google .builder-day-card,
+body.theme-google .builder-ex-card,
+body.theme-google .order-row {
+  background: #f8f9fa;
+  border-color: #dadce0;
+  color: #202124;
+}
+body.theme-google .input-wrap input { color: #202124; }
+body.theme-google .timer-bar,
+body.theme-google .bottom-nav-bar {
+  background: #ffffff;
+  border-color: #dadce0;
+}
+body.theme-google .dock-btn {
+  background: #f1f3f4;
+  border-color: #dadce0;
+  color: #202124;
 }

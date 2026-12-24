@@ -507,8 +507,8 @@ function renderDashboard() {
   const p = state.profile;
   document.getElementById("profDisplayName").textContent = p.name || "Atleta";
   renderAvatarBox(p.avatar || "", p.name || "Atleta");
-  document.getElementById("profDisplayFocus").textContent = p.focus || "Da impostare";
-  document.getElementById("profDisplaySport").textContent = p.sport || "Da impostare";
+  const fEl = document.getElementById("profDisplayFocus"); if (fEl) fEl.textContent = p.focus || "Da impostare";
+  const sEl = document.getElementById("profDisplaySport"); if (sEl) sEl.textContent = p.sport || "Da impostare";
   document.getElementById("profDisplayNotes").textContent = p.notes || "";
 
 
@@ -677,8 +677,8 @@ function saveProfile() {
   ensureStateExtensions();
   const weightStr = document.getElementById("profInputWeight").value.trim().replace(",", ".");
   state.profile.name = document.getElementById("profInputName").value.trim() || "Atleta";
-  state.profile.focus = document.getElementById("profInputFocus").value.trim();
-  state.profile.sport = document.getElementById("profInputSport").value.trim();
+  const fi = document.getElementById("profInputFocus"); if (fi) state.profile.focus = fi.value.trim();
+  const si = document.getElementById("profInputSport"); if (si) state.profile.sport = si.value.trim();
   state.profile.notes = document.getElementById("profInputNotes").value.trim();
   state.profile.customFields = collectCustomProfileFieldsFromForm();
   state.profile.avatar = draftAvatar || "";
@@ -2228,17 +2228,18 @@ let draftAvatar = "";
 function getCurrentTheme() { ensureStateExtensions(); return state.theme || "night"; }
 
 function applyTheme(themeName) {
-  const valid = ["night", "steel", "amber", "crimson"].includes(themeName) ? themeName : "night";
-  document.body.classList.remove("theme-steel", "theme-amber", "theme-crimson");
+  const valid = ["night", "steel", "amber", "crimson", "google"].includes(themeName) ? themeName : "night";
+  document.body.classList.remove("theme-steel", "theme-amber", "theme-crimson", "theme-google");
   if (valid === "steel") document.body.classList.add("theme-steel");
   if (valid === "amber") document.body.classList.add("theme-amber");
   if (valid === "crimson") document.body.classList.add("theme-crimson");
+  if (valid === "google") document.body.classList.add("theme-google");
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {
-    const colorMap = { night: "#0f172a", steel: "#050505", amber: "#160a24", crimson: "#ffffff" };
+    const colorMap = { night: "#0f172a", steel: "#0b0e11", amber: "#140f1e", crimson: "#26292e", google: "#f8f9fa" };
     metaTheme.setAttribute("content", colorMap[valid] || "#0f172a");
   }
-  ["night", "steel", "amber", "crimson"].forEach(t => {
+  ["night", "steel", "amber", "crimson", "google"].forEach(t => {
     const btn = document.getElementById("themeBtn-" + t);
     if (btn) btn.classList.toggle("active", t === valid);
   });
@@ -2246,7 +2247,7 @@ function applyTheme(themeName) {
 
 function setTheme(themeName) {
   ensureStateExtensions();
-  state.theme = ["night", "steel", "amber", "crimson"].includes(themeName) ? themeName : "night";
+  state.theme = ["night", "steel", "amber", "crimson", "google"].includes(themeName) ? themeName : "night";
   saveState();
   applyTheme(state.theme);
   showToast("Tema aggiornato");

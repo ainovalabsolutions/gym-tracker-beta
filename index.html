@@ -12,7 +12,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <link rel="stylesheet" href="style.css?v=18" />
+  <link rel="stylesheet" href="style.css?v=19" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -41,16 +41,6 @@
         </div>
 
         <div id="profileSummary">
-          <div class="profile-stats">
-            <div class="stat-box">
-              <div id="profDisplayFocus" class="stat-val">--</div>
-              <div class="stat-lbl">Focus</div>
-            </div>
-            <div class="stat-box">
-              <div id="profDisplaySport" class="stat-val">--</div>
-              <div class="stat-lbl">Disciplina</div>
-            </div>
-          </div>
           <div id="profCustomFieldsDisplay" class="custom-fields-grid"></div>
           <div id="profDisplayNotes" class="card-sub" style="margin-top:6px;"></div>
 
@@ -95,16 +85,6 @@
             <div class="form-group">
               <label class="form-label">Peso Attuale (kg)</label>
               <input type="text" id="profInputWeight" inputmode="decimal" class="input-dark" placeholder="Es. 75.0" />
-            </div>
-          </div>
-          <div class="form-row-2">
-            <div class="form-group">
-              <label class="form-label">Focus Fisico</label>
-              <input type="text" id="profInputFocus" class="input-dark" placeholder="Es. Forza / Ipertrofia / Corsa" />
-            </div>
-            <div class="form-group">
-              <label class="form-label">Sport / Disciplina</label>
-              <input type="text" id="profInputSport" class="input-dark" placeholder="Es. Palestra, 21 km, Multi-sport" />
             </div>
           </div>
           <div class="form-group">
@@ -224,6 +204,7 @@
           <button type="button" id="themeBtn-steel" class="btn-sm" onclick="setTheme('steel')">Nero & Verde Acido</button>
           <button type="button" id="themeBtn-amber" class="btn-sm" onclick="setTheme('amber')">Viola & Giallo</button>
           <button type="button" id="themeBtn-crimson" class="btn-sm" onclick="setTheme('crimson')">Grigio & Rosso</button>
+          <button type="button" id="themeBtn-google" class="btn-sm" onclick="setTheme('google')">Google</button>
         </div>
       </div>
 
@@ -605,7 +586,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=18"></script>
-  <script src="drive-sync.js?v=18"></script>
+  <script src="app.js?v=19"></script>
+  <script src="drive-sync.js?v=19"></script>
 </body>
 </html>
