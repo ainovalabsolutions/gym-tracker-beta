@@ -1510,3 +1510,98 @@ body.theme-day .bottom-nav-bar {
   background: #ffffff;
   border-color: #dadce0;
 }
+
+
+/* Superserie (SS) buttons & grouped cards */
+.btn-ss {
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #7dd3fc;
+  border-radius: 8px;
+  padding: 5px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-ss:hover {
+  background: rgba(56, 189, 248, 0.24);
+}
+.btn-ss-unlink {
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.5);
+  color: #fcd34d;
+  border-radius: 8px;
+  padding: 5px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-ss-unlink:hover {
+  background: rgba(245, 158, 11, 0.25);
+}
+.ss-group-card {
+  border-left: 3px solid #38bdf8 !important;
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.07) 0%, rgba(15, 23, 42, 0.65) 100%);
+}
+
+
+/* SS buttons & grouped card contrast across secondary themes */
+body.theme-steel .btn-ss {
+  background: rgba(132, 204, 22, 0.14);
+  border-color: rgba(163, 230, 53, 0.5);
+  color: #bef264;
+}
+body.theme-steel .btn-ss-unlink {
+  background: rgba(250, 204, 21, 0.14);
+  border-color: rgba(250, 204, 21, 0.5);
+  color: #fde047;
+}
+body.theme-steel .ss-group-card {
+  border-left-color: #84cc16 !important;
+  background: linear-gradient(180deg, rgba(132, 204, 22, 0.08) 0%, #141920 100%);
+}
+
+body.theme-amber .btn-ss {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(251, 191, 36, 0.55);
+  color: #fde68a;
+}
+body.theme-amber .btn-ss-unlink {
+  background: rgba(244, 114, 182, 0.16);
+  border-color: rgba(244, 114, 182, 0.55);
+  color: #fbcfe8;
+}
+body.theme-amber .ss-group-card {
+  border-left-color: #f59e0b !important;
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.09) 0%, #1f1730 100%);
+}
+
+body.theme-crimson .btn-ss {
+  background: #fef2f2;
+  border-color: #dc2626;
+  color: #b91c1c;
+}
+body.theme-crimson .btn-ss-unlink {
+  background: #fffbeb;
+  border-color: #d97706;
+  color: #92400e;
+}
+body.theme-crimson .ss-group-card {
+  border-left-color: #dc2626 !important;
+  background: linear-gradient(180deg, #fef2f2 0%, #ffffff 100%);
+}
+
+body.theme-day .btn-ss {
+  background: #e8f0fe;
+  border-color: #1a73e8;
+  color: #174ea6;
+}
+body.theme-day .btn-ss-unlink {
+  background: #fef7e0;
+  border-color: #f9ab00;
+  color: #b06000;
+}
+body.theme-day .ss-group-card {
+  border-left-color: #1a73e8 !important;
+  background: linear-gradient(180deg, #e8f0fe 0%, #ffffff 100%);
+}
