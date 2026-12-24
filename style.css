@@ -994,6 +994,67 @@
 
     /* Temi */
     
+
+/* Base layout ripristinato: Header superiore + Dock icone inferiore */
+.top-header-bar {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.brand-title {
+  font-size: 17px;
+  font-weight: 800;
+  color: #f8fafc;
+  letter-spacing: 0.2px;
+}
+.dock-btn {
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 7px 4px;
+  color: #e2e8f0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  flex: 1 0 58px;
+}
+.dock-btn:active {
+  border-color: #38bdf8;
+}
+.dock-ico {
+  font-size: 17px;
+  line-height: 1.1;
+  display: block;
+}
+.dock-lbl {
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  display: block;
+}
+.order-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 13px;
+}
+
 /* Criterio ordinato e professionale per i campi profilo creati dall'utente */
 .custom-fields-grid {
   display: grid;
@@ -1228,109 +1289,153 @@ body.theme-crimson .dock-btn {
   color: #f9fafb;
 }
 
-/* ===== TEMA 5: GOOGLE PALETTE (Material Light: Blue #1a73e8, Red #ea4335, Yellow #fbbc04, Green #34a853) ===== */
-body.theme-google {
+/* ===== TEMA 5: GIORNO (Material Light: Blue #1a73e8, Red #ea4335, Yellow #fbbc04, Green #34a853) ===== */
+body.theme-day {
   background-color: #f8f9fa;
   color: #202124;
 }
-body.theme-google .brand-title,
-body.theme-google .app-title,
-body.theme-google .card-title,
-body.theme-google .ex-name,
-body.theme-google .stat-val,
-body.theme-google .form-label {
+body.theme-day .brand-title,
+body.theme-day .app-title,
+body.theme-day .card-title,
+body.theme-day .ex-name,
+body.theme-day .stat-val,
+body.theme-day .form-label {
   color: #202124;
 }
-body.theme-google .card-sub,
-body.theme-google .stat-lbl,
-body.theme-google .ex-note,
-body.theme-google .ex-orig-sub,
-body.theme-google .cal-dow {
+body.theme-day .card-sub,
+body.theme-day .stat-lbl,
+body.theme-day .ex-note,
+body.theme-day .ex-orig-sub,
+body.theme-day .cal-dow {
   color: #5f6368;
 }
-body.theme-google .card,
-body.theme-google .header,
-body.theme-google .top-header-bar,
-body.theme-google .day-tab,
-body.theme-google .ex-card,
-body.theme-google .edit-panel,
-body.theme-google .compact-ex-card {
+body.theme-day .card,
+body.theme-day .header,
+body.theme-day .top-header-bar,
+body.theme-day .day-tab,
+body.theme-day .ex-card,
+body.theme-day .edit-panel,
+body.theme-day .compact-ex-card {
   background: #ffffff;
   border-color: #dadce0;
   color: #202124;
 }
-body.theme-google .card.highlight {
+body.theme-day .card.highlight {
   background: linear-gradient(180deg, #e8f0fe 0%, #ffffff 100%);
   border-color: #1a73e8;
 }
-body.theme-google .section-kicker,
-body.theme-google .ex-muscle,
-body.theme-google .weight-big-val {
+body.theme-day .section-kicker,
+body.theme-day .ex-muscle,
+body.theme-day .weight-big-val {
   color: #1a73e8;
 }
-body.theme-google .badge-progress {
+body.theme-day .badge-progress {
   color: #137333;
   background: #e6f4ea;
   border-color: #34a853;
 }
-body.theme-google .timer-display {
+body.theme-day .timer-display {
   color: #ea4335;
 }
-body.theme-google .avatar-box {
+body.theme-day .avatar-box {
   color: #1a73e8;
   border-color: #1a73e8;
   background: #e8f0fe;
 }
-body.theme-google .btn-primary,
-body.theme-google .t-btn.primary,
-body.theme-google .day-tab.active,
-body.theme-google .btn-sm.active {
+body.theme-day .btn-primary,
+body.theme-day .t-btn.primary,
+body.theme-day .day-tab.active,
+body.theme-day .btn-sm.active {
   background: #1a73e8;
   border-color: #1a73e8;
   color: #ffffff;
 }
-body.theme-google .btn-success {
+body.theme-day .btn-success {
   background: #34a853;
   border-color: #137333;
   color: #ffffff;
 }
-body.theme-google .btn-sm {
+body.theme-day .btn-sm {
   background: #f1f3f4;
   border-color: #dadce0;
   color: #202124;
 }
-body.theme-google .progress-fill { background: #1a73e8; }
-body.theme-google .input-dark,
-body.theme-google .select-dark,
-body.theme-google .week-select,
-body.theme-google .notes-area,
-body.theme-google .stat-box,
-body.theme-google .goal-banner,
-body.theme-google .weight-inline-box,
-body.theme-google .custom-field-box,
-body.theme-google .history-item,
-body.theme-google .weight-log-row,
-body.theme-google .chart-box,
-body.theme-google .detail-box,
-body.theme-google .set-row,
-body.theme-google .ex-session-note-input,
-body.theme-google .ex-inline-name-input,
-body.theme-google .input-wrap,
-body.theme-google .builder-day-card,
-body.theme-google .builder-ex-card,
-body.theme-google .order-row {
+body.theme-day .progress-fill { background: #1a73e8; }
+body.theme-day .input-dark,
+body.theme-day .select-dark,
+body.theme-day .week-select,
+body.theme-day .notes-area,
+body.theme-day .stat-box,
+body.theme-day .goal-banner,
+body.theme-day .weight-inline-box,
+body.theme-day .custom-field-box,
+body.theme-day .history-item,
+body.theme-day .weight-log-row,
+body.theme-day .chart-box,
+body.theme-day .detail-box,
+body.theme-day .set-row,
+body.theme-day .ex-session-note-input,
+body.theme-day .ex-inline-name-input,
+body.theme-day .input-wrap,
+body.theme-day .builder-day-card,
+body.theme-day .builder-ex-card,
+body.theme-day .order-row {
   background: #f8f9fa;
   border-color: #dadce0;
   color: #202124;
 }
-body.theme-google .input-wrap input { color: #202124; }
-body.theme-google .timer-bar,
-body.theme-google .bottom-nav-bar {
+body.theme-day .input-wrap input { color: #202124; }
+body.theme-day .timer-bar,
+body.theme-day .bottom-nav-bar {
   background: #ffffff;
   border-color: #dadce0;
 }
-body.theme-google .dock-btn {
+body.theme-day .dock-btn {
   background: #f1f3f4;
   border-color: #dadce0;
   color: #202124;
+}
+
+/* Fix barra inferiore (7-8 icone su una riga) e contrasto campi profilo */
+.bottom-nav-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+  z-index: 95;
+  display: flex;
+  justify-content: center;
+  box-sizing: border-box;
+}
+.bottom-nav-inner {
+  width: 100%;
+  max-width: 560px;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.bottom-nav-inner::-webkit-scrollbar { display: none; }
+.bottom-nav-inner .dock-btn {
+  flex: 1 0 58px;
+  min-width: 58px;
+  padding: 6px 4px;
+}
+body.theme-day .custom-field-lbl {
+  color: #5f6368;
+}
+body.theme-day .custom-field-val {
+  color: #202124;
+  font-weight: 700;
+}
+body.theme-crimson .custom-field-lbl {
+  color: #4b5563;
+}
+body.theme-crimson .custom-field-val {
+  color: #111827;
+  font-weight: 700;
 }

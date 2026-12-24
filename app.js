@@ -585,7 +585,7 @@ function renderDashboard() {
 function renderCustomProfileFieldsDisplay(fields) {
   const container = document.getElementById("profCustomFieldsDisplay");
   container.innerHTML = "";
-  const valid = (fields || []).filter(f => f && (f.label || f.value));
+  const valid = (fields || []).filter(f => f && String(f.label || "").trim() && String(f.value || "").trim());
   if (valid.length === 0) {
     container.style.display = "none";
     return;
@@ -2228,18 +2228,19 @@ let draftAvatar = "";
 function getCurrentTheme() { ensureStateExtensions(); return state.theme || "night"; }
 
 function applyTheme(themeName) {
-  const valid = ["night", "steel", "amber", "crimson", "google"].includes(themeName) ? themeName : "night";
-  document.body.classList.remove("theme-steel", "theme-amber", "theme-crimson", "theme-google");
+  const norm = (themeName === "google") ? "day" : themeName;
+  const valid = ["night", "steel", "amber", "crimson", "day"].includes(norm) ? norm : "night";
+  document.body.classList.remove("theme-steel", "theme-amber", "theme-crimson", "theme-day");
   if (valid === "steel") document.body.classList.add("theme-steel");
   if (valid === "amber") document.body.classList.add("theme-amber");
   if (valid === "crimson") document.body.classList.add("theme-crimson");
-  if (valid === "google") document.body.classList.add("theme-google");
+  if (valid === "day") document.body.classList.add("theme-day");
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {
-    const colorMap = { night: "#0f172a", steel: "#0b0e11", amber: "#140f1e", crimson: "#26292e", google: "#f8f9fa" };
+    const colorMap = { night: "#0f172a", steel: "#0b0e11", amber: "#140f1e", crimson: "#26292e", day: "#f8f9fa" };
     metaTheme.setAttribute("content", colorMap[valid] || "#0f172a");
   }
-  ["night", "steel", "amber", "crimson", "google"].forEach(t => {
+  ["night", "steel", "amber", "crimson", "day"].forEach(t => {
     const btn = document.getElementById("themeBtn-" + t);
     if (btn) btn.classList.toggle("active", t === valid);
   });
@@ -2247,7 +2248,7 @@ function applyTheme(themeName) {
 
 function setTheme(themeName) {
   ensureStateExtensions();
-  state.theme = ["night", "steel", "amber", "crimson", "google"].includes(themeName) ? themeName : "night";
+  state.theme = ["night", "steel", "amber", "crimson", "day"].includes(themeName) ? themeName : "night";
   saveState();
   applyTheme(state.theme);
   showToast("Tema aggiornato");
