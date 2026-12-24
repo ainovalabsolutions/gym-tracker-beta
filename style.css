@@ -1733,3 +1733,67 @@ body.theme-day .ex-session-note-input:focus {
   border-color: #1a73e8;
   box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.18);
 }
+
+
+/* ===== STATO "FATTO" / COMPLETATO COERENTE SU TUTTI I TEMI ===== */
+/* Tema Notte (default) già gestito da .ex-card.completed, .set-row.done, .check-btn.checked */
+
+/* Tema Nero & Verde Acido (Steel) */
+body.theme-steel .ex-card.completed {
+  border-color: #84cc16;
+  background: #142110;
+}
+body.theme-steel .set-row.done {
+  border-color: #84cc16;
+  background: #101c0d;
+}
+body.theme-steel .check-btn.checked {
+  background: #84cc16;
+  border-color: #a3e635;
+  color: #0b0e11;
+}
+
+/* Tema Viola & Giallo (Amber) */
+body.theme-amber .ex-card.completed {
+  border-color: #f59e0b;
+  background: #2b2112;
+}
+body.theme-amber .set-row.done {
+  border-color: #f59e0b;
+  background: #231a0d;
+}
+body.theme-amber .check-btn.checked {
+  background: #f59e0b;
+  border-color: #fbbf24;
+  color: #140f1e;
+}
+
+/* Tema Grigio & Rosso (Crimson) */
+body.theme-crimson .ex-card.completed {
+  border-color: #16a34a;
+  background: #f0fdf4;
+}
+body.theme-crimson .set-row.done {
+  border-color: #16a34a;
+  background: #dcfce7;
+}
+body.theme-crimson .check-btn.checked {
+  background: #16a34a;
+  border-color: #15803d;
+  color: #ffffff;
+}
+
+/* Tema Giorno (Day) */
+body.theme-day .ex-card.completed {
+  border-color: #34a853;
+  background: #e6f4ea;
+}
+body.theme-day .set-row.done {
+  border-color: #34a853;
+  background: #ceead6;
+}
+body.theme-day .check-btn.checked {
+  background: #34a853;
+  border-color: #137333;
+  color: #ffffff;
+}

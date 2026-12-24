@@ -1,4 +1,4 @@
-const CACHE_NAME = "gym-tracker-v26-nodayseed";
+const CACHE_NAME = "gym-tracker-v27-done-themes";
 const ASSETS = [
   "./manifest.json",
   "./icon-192.png",
