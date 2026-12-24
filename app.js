@@ -1844,7 +1844,7 @@ function addNewDay() {
   const num = prog.days.length + 1;
   prog.days.push({
     id: newId, name: `Giorno ${num}`, subtitle: "Personalizzato",
-    exercises: [{ id: "ex_" + Date.now(), muscle: "Spalle / Braccia", name: "Nuovo Esercizio", sets: 3, repsTarget: "10-12", restSec: 75, rir: "1-2", note: "" }]
+    exercises: []
   });
   prog.currentDayId = newId;
   saveState();
