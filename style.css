@@ -1649,3 +1649,87 @@ body:not(.session-active) #timerBar:not(.visible) {
 #timerBar.visible {
   display: flex;
 }
+
+
+/* ===== FIX GLOBALE: Box Note Esercizio in seduta (tutti i temi) ===== */
+.ex-session-note-input {
+  width: 100%;
+  min-height: 64px;
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 9px 11px;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.35;
+  resize: none;
+  box-sizing: border-box;
+  appearance: none;
+  -webkit-appearance: none;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.ex-session-note-input::placeholder {
+  color: #64748b;
+}
+.ex-session-note-input:focus {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.18);
+}
+
+/* Tema Nero & Verde Acido (Steel) */
+body.theme-steel .ex-session-note-input {
+  background: #0b0e11;
+  color: #e6edf3;
+  border-color: #27303c;
+}
+body.theme-steel .ex-session-note-input::placeholder {
+  color: #6e7681;
+}
+body.theme-steel .ex-session-note-input:focus {
+  border-color: #84cc16;
+  box-shadow: 0 0 0 2px rgba(132, 204, 22, 0.2);
+}
+
+/* Tema Viola & Giallo (Amber) */
+body.theme-amber .ex-session-note-input {
+  background: #140f1e;
+  color: #f3f0f8;
+  border-color: #3a2d54;
+}
+body.theme-amber .ex-session-note-input::placeholder {
+  color: #8b7aa8;
+}
+body.theme-amber .ex-session-note-input:focus {
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+}
+
+/* Tema Grigio & Rosso (Crimson) */
+body.theme-crimson .ex-session-note-input {
+  background: #f8f9fa;
+  color: #111827;
+  border-color: #d1d5db;
+}
+body.theme-crimson .ex-session-note-input::placeholder {
+  color: #6b7280;
+}
+body.theme-crimson .ex-session-note-input:focus {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.18);
+}
+
+/* Tema Giorno (Day) */
+body.theme-day .ex-session-note-input {
+  background: #f8f9fa;
+  color: #202124;
+  border-color: #dadce0;
+}
+body.theme-day .ex-session-note-input::placeholder {
+  color: #5f6368;
+}
+body.theme-day .ex-session-note-input:focus {
+  border-color: #1a73e8;
+  box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.18);
+}
