@@ -657,8 +657,8 @@ function toggleProfileEdit() {
     const latestW = getLatestWeightEntry();
     document.getElementById("profInputName").value = state.profile.name || "";
     document.getElementById("profInputWeight").value = latestW ? String(latestW.weight) : (state.profile.weight || "");
-    document.getElementById("profInputFocus").value = state.profile.focus || "";
-    document.getElementById("profInputSport").value = state.profile.sport || "";
+    const fi = document.getElementById("profInputFocus"); if (fi) fi.value = state.profile.focus || "";
+    const si = document.getElementById("profInputSport"); if (si) si.value = state.profile.sport || "";
     document.getElementById("profInputNotes").value = state.profile.notes || "";
     draftAvatar = state.profile.avatar || "";
     updateAvatarPresetButtons();
