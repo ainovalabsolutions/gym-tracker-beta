@@ -174,7 +174,7 @@ function switchToSubView(viewName, pushHistory = true) {
   const timerBar = document.getElementById("timerBar");
   const bottomNav = document.getElementById("bottomNavBar");
   if (timerBar) {
-    if (viewName === "workout") timerBar.classList.add("visible");
+    if (viewName === "workout" && !editMode) timerBar.classList.add("visible");
     else timerBar.classList.remove("visible");
   }
   if (bottomNav) {
@@ -2129,6 +2129,8 @@ function formatTime(sec) {
 }
 
 function updateTimerUI() {
+  const tb = document.getElementById("timerBar");
+  if (tb && (activeView !== "workout" || editMode)) { tb.classList.remove("visible"); }
   const disp = document.getElementById("timerDisplay");
   const btn = document.getElementById("timerToggleBtn");
   disp.textContent = formatTime(timerSeconds);

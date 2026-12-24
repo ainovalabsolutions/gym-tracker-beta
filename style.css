@@ -1,3 +1,10 @@
+
+body.theme-steel { --accent: #84cc16; }
+body.theme-amber { --accent: #f59e0b; }
+body.theme-crimson { --accent: #dc2626; }
+body.theme-day { --accent: #1a73e8; }
+body { --accent: #38bdf8; }
+
 *, *::before, *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -1604,4 +1611,41 @@ body.theme-day .btn-ss-unlink {
 body.theme-day .ss-group-card {
   border-left-color: #1a73e8 !important;
   background: linear-gradient(180deg, #e8f0fe 0%, #ffffff 100%);
+}
+
+
+/* Layout pulito e coerente per pulsanti e box Superserie (SS) in modifica/creazione */
+.compact-ex-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+.compact-ex-actions .btn-ss,
+.compact-ex-actions .btn-ss-unlink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  line-height: 1.1;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.ss-group-card {
+  border-left: 3px solid var(--accent, #38bdf8) !important;
+  border-radius: 12px;
+}
+/* Nascondi sempre il cronometro se non in seduta attiva */
+body:not(.session-active) #timerBar:not(.visible) {
+  display: none !important;
+}
+#timerBar {
+  display: none;
+}
+#timerBar.visible {
+  display: flex;
 }
