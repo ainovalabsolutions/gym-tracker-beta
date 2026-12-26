@@ -1,4 +1,3 @@
-
 body.theme-steel { --accent: #84cc16; }
 body.theme-amber { --accent: #f59e0b; }
 body.theme-crimson { --accent: #dc2626; }
@@ -1796,4 +1795,173 @@ body.theme-day .check-btn.checked {
   background: #34a853;
   border-color: #137333;
   color: #ffffff;
+}
+
+
+/* Icone SVG inline per barra inferiore e lista riordino in Opzioni */
+.dock-ico svg,
+.order-row svg {
+  width: 21px;
+  height: 21px;
+  display: block;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+.order-row > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.dock-btn {
+  transition: transform 0.12s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.dock-btn:active {
+  transform: scale(0.95);
+  border-color: var(--accent, #38bdf8);
+  color: var(--accent, #38bdf8);
+}
+/* Icone PNG 3D nella barra inferiore e in Opzioni */
+.dock-img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  display: block;
+}
+.order-row .dock-img {
+  width: 24px;
+  height: 24px;
+}
+.bottom-nav-inner .dock-btn {
+  min-width: 62px;
+}
+.dock-lbl {
+  font-size: 10px;
+  font-weight: 700;
+}
+/* ===== UNIFORMITÀ STILE METALLICO / NEON (COERENTE CON LE NUOVE ICONE) ===== */
+body:not(.theme-steel):not(.theme-amber):not(.theme-crimson):not(.theme-day) {
+  background-color: #090e1a;
+  background-image:
+    linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+  background-size: 28px 28px;
+  color: #f1f5f9;
+}
+
+/* Card, header e pannelli in vetro scuro con bordo metallico */
+body:not(.theme-steel):not(.theme-amber):not(.theme-crimson):not(.theme-day) .card,
+body:not(.theme-steel):not(.theme-amber):not(.theme-crimson):not(.theme-day) .header,
+body:not(.theme-steel):not(.theme-amber):not(.theme-crimson):not(.theme-day) .top-header-bar,
+body:not(.theme-steel):not(.theme-amber):not(.theme-crimson):not(.theme-day) .ex-card,
+body:not(.theme-steel):not(.theme-amber):not(.theme-crimson):not(.theme-day) .edit-panel {
+  background: linear-gradient(160deg, rgba(26, 38, 60, 0.88), rgba(13, 20, 34, 0.92));
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+body:not(.theme-steel):not(.theme-amber):not(.theme-crimson):not(.theme-day) .card.highlight {
+  background: linear-gradient(160deg, rgba(16, 44, 72, 0.9), rgba(13, 22, 38, 0.95));
+  border-color: rgba(56, 189, 248, 0.45);
+  box-shadow: 0 0 20px rgba(56, 189, 248, 0.12), inset 0 1px 0 rgba(125, 211, 252, 0.2);
+}
+
+/* Pulsanti principali in stile ciano/vetro luminoso */
+body:not(.theme-steel):not(.theme-amber):not(.theme-crimson):not(.theme-day) .btn-primary,
+body:not(.theme-steel):not(.theme-amber):not(.theme-crimson):not(.theme-day) .t-btn.primary,
+body:not(.theme-steel):not(.theme-amber):not(.theme-crimson):not(.theme-day) .day-tab.active,
+body:not(.theme-steel):not(.theme-amber):not(.theme-crimson):not(.theme-day) .btn-sm.active {
+  background: linear-gradient(135deg, #38bdf8, #0284c7);
+  border: 1px solid #7dd3fc;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(56, 189, 248, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+/* Pulsanti secondari e riquadri interni */
+body:not(.theme-steel):not(.theme-amber):not(.theme-crimson):not(.theme-day) .btn-sm {
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: #e2e8f0;
+}
+
+body:not(.theme-steel):not(.theme-amber):not(.theme-crimson):not(.theme-day) .input-dark,
+body:not(.theme-steel):not(.theme-amber):not(.theme-crimson):not(.theme-day) .select-dark,
+body:not(.theme-steel):not(.theme-amber):not(.theme-crimson):not(.theme-day) .week-select,
+body:not(.theme-steel):not(.theme-amber):not(.theme-crimson):not(.theme-day) .set-row,
+body:not(.theme-steel):not(.theme-amber):not(.theme-crimson):not(.theme-day) .stat-box,
+body:not(.theme-steel):not(.theme-amber):not(.theme-crimson):not(.theme-day) .history-item,
+body:not(.theme-steel):not(.theme-amber):not(.theme-crimson):not(.theme-day) .goal-banner,
+body:not(.theme-steel):not(.theme-amber):not(.theme-crimson):not(.theme-day) .weight-inline-box,
+body:not(.theme-steel):not(.theme-amber):not(.theme-crimson):not(.theme-day) .order-row {
+  background: rgba(11, 17, 30, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+/* Accenti ambra/smeraldo su progressi e serie completate */
+body:not(.theme-steel):not(.theme-amber):not(.theme-crimson):not(.theme-day) .progress-fill {
+  background: linear-gradient(90deg, #f59e0b, #34d399, #38bdf8);
+}
+
+body:not(.theme-steel):not(.theme-amber):not(.theme-crimson):not(.theme-day) .timer-display {
+  color: #fbbf24;
+  text-shadow: 0 0 10px rgba(245, 158, 11, 0.35);
+}
+
+body:not(.theme-steel):not(.theme-amber):not(.theme-crimson):not(.theme-day) .ex-card.completed {
+  border-color: rgba(52, 211, 153, 0.55);
+  background: linear-gradient(160deg, rgba(16, 48, 42, 0.88), rgba(11, 24, 24, 0.92));
+}
+
+/* Barra inferiore: icone pulite senza cornice a mattoncino */
+body:not(.theme-steel):not(.theme-amber):not(.theme-crimson):not(.theme-day) .bottom-nav-bar {
+  background: rgba(9, 14, 26, 0.92);
+  border-top: 1px solid rgba(56, 189, 248, 0.2);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+body:not(.theme-steel):not(.theme-amber):not(.theme-crimson):not(.theme-day) .bottom-nav-inner .dock-btn {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+body:not(.theme-steel):not(.theme-amber):not(.theme-crimson):not(.theme-day) .bottom-nav-inner .dock-btn:active {
+  transform: scale(0.92);
+  background: rgba(56, 189, 248, 0.12);
+  border-radius: 12px;
+}
+
+.cal-icons-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  margin-top: 2px;
+}
+
+.cal-cell-ico {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+  display: inline-block;
+}
+
+.cal-ico {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  vertical-align: middle;
+}
+
+.avatar-preset-img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  display: block;
 }

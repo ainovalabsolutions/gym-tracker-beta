@@ -180,15 +180,51 @@ function openWeightHistoryView() {
 
 const DEFAULT_ICON_ORDER = ["home", "workout", "free", "plans", "new_plan", "weight", "charts", "calendar", "options"];
 const ICON_META = {
-  home:     { icon: "🏠", label: "Home",      action: "backToDashboard()" },
-  workout:  { icon: "🏋️", label: "Allenati",  action: "openActiveWorkoutFromDash()" },
-  free:     { icon: "⚡", label: "Libero",    action: "openFreeWorkoutModal()" },
-  plans:    { icon: "📋", label: "Schede",    action: "openPlansView(false)" },
-  new_plan: { icon: "➕", label: "Nuova",     action: "openPlansView(true)" },
-  weight:   { icon: "⚖️", label: "Peso",      action: "openWeightHistoryView()" },
-  charts:   { icon: "📈", label: "Grafici",   action: "openChartsView()" },
-  calendar: { icon: "📅", label: "Calendario",action: "openGoalCalendarView()" },
-  options:  { icon: "⚙️", label: "Opzioni",   action: "openOptionsView()" }
+  home: {
+    icon: `<img src="icons/home.png" alt="Home" class="dock-img" />`,
+    label: "Home",
+    action: "backToDashboard()"
+  },
+  workout: {
+    icon: `<img src="icons/workout.png" alt="Allenati" class="dock-img" />`,
+    label: "Allenati",
+    action: "openActiveWorkoutFromDash()"
+  },
+  free: {
+    icon: `<img src="icons/free.png" alt="Libero" class="dock-img" />`,
+    label: "Libero",
+    action: "openFreeWorkoutModal()"
+  },
+  plans: {
+    icon: `<img src="icons/plans.png" alt="Schede" class="dock-img" />`,
+    label: "Schede",
+    action: "openPlansView(false)"
+  },
+  new_plan: {
+    icon: `<img src="icons/new_plan.png" alt="Nuova" class="dock-img" />`,
+    label: "Nuova",
+    action: "openPlansView(true)"
+  },
+  weight: {
+    icon: `<img src="icons/weight.png" alt="Peso" class="dock-img" />`,
+    label: "Peso",
+    action: "openWeightHistoryView()"
+  },
+  charts: {
+    icon: `<img src="icons/charts.png" alt="Grafici" class="dock-img" />`,
+    label: "Grafici",
+    action: "openChartsView()"
+  },
+  calendar: {
+    icon: `<img src="icons/calendar.png" alt="Calendario" class="dock-img" />`,
+    label: "Calendario",
+    action: "openGoalCalendarView()"
+  },
+  options: {
+    icon: `<img src="icons/options.png" alt="Opzioni" class="dock-img" />`,
+    label: "Opzioni",
+    action: "openOptionsView()"
+  }
 };
 
 function getHiddenIcons() {
@@ -1464,9 +1500,15 @@ function setTheme(themeName) {
 function renderAvatarBox(avatarVal, nameVal) {
   const box = document.getElementById("profAvatarBox");
   if (!box) return;
-  if (avatarVal && avatarVal.startsWith("data:image/")) box.innerHTML = `<img src="${escapeHtml(avatarVal)}" alt="Avatar" />`;
-  else if (avatarVal && avatarVal.startsWith("avatar:")) box.textContent = avatarVal.slice(7);
-  else box.textContent = (nameVal || "AT").trim().split(/\s+/).map(s => s[0]).join("").slice(0, 2).toUpperCase() || "AT";
+  if (avatarVal && avatarVal.startsWith("data:image/")) {
+    box.innerHTML = `<img src="${escapeHtml(avatarVal)}" alt="Avatar" />`;
+  } else if (avatarVal && avatarVal.startsWith("img:")) {
+    box.innerHTML = `<img src="${escapeHtml(avatarVal.slice(4))}" alt="Avatar" />`;
+  } else if (avatarVal && avatarVal.startsWith("avatar:")) {
+    box.textContent = avatarVal.slice(7);
+  } else {
+    box.textContent = (nameVal || "AT").trim().split(/\s+/).map(s => s[0]).join("").slice(0, 2).toUpperCase() || "AT";
+  }
 }
 
 function updateAvatarPresetButtons() {

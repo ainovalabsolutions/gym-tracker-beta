@@ -69,13 +69,25 @@
               <button type="button" class="btn-sm" onclick="clearAvatar()">Rimuovi</button>
               <input type="file" id="avatarFileInput" accept="image/*" style="display:none" onchange="handleAvatarFile(event)" />
             </div>
+         
             <div class="avatar-presets">
-              <button type="button" class="avatar-preset-btn" data-preset="avatar:⚡" onclick="selectAvatarPreset('avatar:⚡')">⚡</button>
-              <button type="button" class="avatar-preset-btn" data-preset="avatar:🏋️" onclick="selectAvatarPreset('avatar:🏋️')">🏋️</button>
-              <button type="button" class="avatar-preset-btn" data-preset="avatar:🏃" onclick="selectAvatarPreset('avatar:🏃')">🏃</button>
-              <button type="button" class="avatar-preset-btn" data-preset="avatar:🦉" onclick="selectAvatarPreset('avatar:🦉')">🦉</button>
-              <button type="button" class="avatar-preset-btn" data-preset="avatar:🛡️" onclick="selectAvatarPreset('avatar:🛡️')">🛡️</button>
+              <button type="button" class="avatar-preset-btn" data-preset="img:icons/avatar_bolt.png" onclick="selectAvatarPreset('img:icons/avatar_bolt.png')">
+                <img src="icons/avatar_bolt.png" alt="Fulmine" class="avatar-preset-img" />
+              </button>
+              <button type="button" class="avatar-preset-btn" data-preset="img:icons/avatar_barbell.png" onclick="selectAvatarPreset('img:icons/avatar_barbell.png')">
+                <img src="icons/avatar_barbell.png" alt="Bilanciere" class="avatar-preset-img" />
+              </button>
+              <button type="button" class="avatar-preset-btn" data-preset="img:icons/avatar_run.png" onclick="selectAvatarPreset('img:icons/avatar_run.png')">
+                <img src="icons/avatar_run.png" alt="Corsa" class="avatar-preset-img" />
+              </button>
+              <button type="button" class="avatar-preset-btn" data-preset="img:icons/avatar_owl.png" onclick="selectAvatarPreset('img:icons/avatar_owl.png')">
+                <img src="icons/avatar_owl.png" alt="Gufo" class="avatar-preset-img" />
+              </button>
+              <button type="button" class="avatar-preset-btn" data-preset="img:icons/avatar_shield.png" onclick="selectAvatarPreset('img:icons/avatar_shield.png')">
+                <img src="icons/avatar_shield.png" alt="Scudo" class="avatar-preset-img" />
+              </button>
             </div>
+
           </div>
           <div class="form-row-2">
             <div class="form-group">
@@ -283,7 +295,22 @@
             <button type="button" class="btn-sm" onclick="changeCalMonth(1)">›</button>
           </div>
         </div>
-        <div class="card-sub">🏋️ Allenamento • ⚖️ Peso corporeo • 📝 Nota giorno</div>
+
+        <div class="calendar-legend">
+          <span class="legend-item">
+           <img src="icons/cal_workout.png" class="cal-ico" alt="Allenamento" /> Allenamento
+          </span>
+          <span class="legend-sep">•</span>
+          <span class="legend-item">
+           <img src="icons/cal_weight.png" class="cal-ico" alt="Peso corporeo" /> Peso corporeo
+          </span>
+          <span class="legend-sep">•</span>
+          <span class="legend-item">
+           <img src="icons/cal_note.png" class="cal-ico" alt="Nota giorno" /> Nota giorno
+          </span>
+        </div>
+
+
         <div class="cal-grid">
           <div class="cal-dow">Lun</div>
           <div class="cal-dow">Mar</div>
