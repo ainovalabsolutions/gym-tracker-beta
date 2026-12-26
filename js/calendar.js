@@ -192,9 +192,13 @@ function renderGoalCalendar() {
     else if (hasDayNote) typeClass = " has-note";
 
     const icons = [];
-    if (hasWorkout) icons.push("🏋️");
-    if (hasWeight) icons.push("⚖️");
-    if (hasDayNote) icons.push("📝");
+    if (hasWorkout && hasWeight) {
+      icons.push(`<img src="icons/cal_both.png" class="cal-cell-ico" alt="Allenamento e peso" />`);
+    } else {
+      if (hasWorkout) icons.push(`<img src="icons/cal_workout.png" class="cal-cell-ico" alt="Allenamento" />`);
+      if (hasWeight) icons.push(`<img src="icons/cal_weight.png" class="cal-cell-ico" alt="Peso" />`);
+    }
+    if (hasDayNote) icons.push(`<img src="icons/cal_note.png" class="cal-cell-ico" alt="Nota" />`);
     const iconsHtml = icons.length ? `<span class="cal-icons-row">${icons.join("")}</span>` : "";
 
     const btn = document.createElement("button");
@@ -259,7 +263,11 @@ function showCalendarDayDetail(iso, entries) {
   }
 
   const itemsHtml = entries.map((en, idx) => {
-    const icon = en.isWorkout ? "🏋️ " : (en.programId === "weight" ? "⚖️ " : "• ");
+    const icon = en.isWorkout
+      ? `<img src="icons/cal_workout.png" class="cal-ico" alt="Allenamento" /> `
+      : (en.programId === "weight"
+          ? `<img src="icons/cal_weight.png" class="cal-ico" alt="Peso" /> `
+          : "• ");
     const linesHtml = (en.lines || []).map(l => `<div>• ${escapeHtml(l)}</div>`).join("");
     const noteHtml = en.note ? `<div class="card-sub">Note: ${escapeHtml(en.note)}</div>` : "";
     let controlsHtml = "";
