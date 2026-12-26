@@ -150,6 +150,7 @@
               <option value="beep">Beep classico</option>
               <option value="double">Doppio bip</option>
               <option value="bell">Campanella</option>
+              <option value="custom">Audio personalizzato</option>
               <option value="silent">Silenzioso (solo vibrazione)</option>
             </select>
             <button type="button" class="btn-sm" onclick="playBeep()">Prova</button>
@@ -217,10 +218,16 @@
             <option value="beep">Beep classico</option>
             <option value="double">Doppio bip</option>
             <option value="bell">Campanella</option>
+            <option value="custom">Audio personalizzato</option>
             <option value="silent">Silenzioso (solo vibrazione)</option>
           </select>
           <button type="button" class="btn-sm" onclick="playBeep()">Prova</button>
         </div>
+        <div class="form-row-2" style="align-items:center; gap:8px; margin-top:8px;">
+          <input type="file" id="customTimerSoundInput" accept="audio/*" style="flex:1; min-width:0;" onchange="handleCustomTimerSoundFile(event)" />
+          <button type="button" class="btn-danger" onclick="clearCustomTimerSound()">Rimuovi</button>
+        </div>
+        <div class="card-sub" id="customTimerSoundLabel" style="margin-top:4px;">Nessun audio personalizzato caricato</div>
       </div>
 
       <div class="card">
@@ -248,11 +255,11 @@
 
       <div class="card">
         <div class="section-kicker">Supporto</div>
-        <div class="card-title">Scrivici a:</div>
+        <div class="card-title">Contatti</div>
         <div class="card-sub">
           <a href="mailto:ainovalabsolutions@gmail.com?subject=Feedback%20Gym%20Tracker" style="color:#38bdf8; text-decoration:none; font-weight:700;">ainovalabsolutions@gmail.com</a>
         </div>
-        <div class="card-sub">Versione: <span id="appVersionBadge">v1.3.6 - prova</span></div>
+        <div class="card-sub">Versione: <span id="appVersionBadge">v1.3.6-test</span></div>
       </div>
     </div>
 
@@ -436,6 +443,7 @@
               <option value="beep">Beep classico</option>
               <option value="double">Doppio bip</option>
               <option value="bell">Campanella</option>
+              <option value="custom">Audio personalizzato</option>
               <option value="silent">Silenzioso (solo vibrazione)</option>
             </select>
             <button type="button" class="btn-sm" onclick="playBeep()">Prova</button>
@@ -561,8 +569,8 @@
       <!-- Session Notes -->
       <div class="card" style="margin-top:14px;">
         <div class="card-header-row">
-          <label class="form-label" for="sessionNotes">Note Seduta (autosalvataggio)</label>
-          <span class="card-sub" style="font-size:11px;">Locale</span>
+          <label class="form-label" for="sessionNotes">Note Seduta</label>
+          <span class="card-sub" style="font-size:11px;"></span>
         </div>
         <textarea id="sessionNotes" class="notes-area" placeholder="Es. Post turno notte, gomito ok, aumentato carico lat..." oninput="saveSessionNote(this.value)"></textarea>
       </div>
@@ -570,6 +578,53 @@
 
   </div>
 
+  <!-- ==================== VIEW 3: ALLENAMENTO LIBERO ==================== -->
+    <div id="freeWorkoutView" class="view-section" style="padding-bottom: 110px;">
+  <div class="header">
+    <div class="header-top">
+      <button type="button" class="btn-sm" onclick="backToDashboard()">← Home</button>
+      <div class="app-title">Allenamento libero</div>
+      <span></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="form-group">
+      <label class="form-label" for="freeDateInput">Data</label>
+      <input type="date" id="freeDateInput" class="input-dark" onchange="onFreeDateChange(this.value)" />
+    </div>
+
+    <div id="freeExTabs" class="day-tabs" style="margin-bottom:10px;"></div>
+
+    <div class="form-group">
+      <label class="form-label" for="freeMuscleSelect">Gruppo muscolare</label>
+      <select id="freeMuscleSelect" class="select-dark" onchange="onFreeMuscleChange(this.value)"></select>
+      <input type="text" id="freeNewMuscleInput" class="input-dark" style="display:none; margin-top:6px;" placeholder="Nome nuovo gruppo..." />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="freeExerciseSelect">Esercizio (ultimo log automatico)</label>
+      <select id="freeExerciseSelect" class="select-dark" onchange="onFreeExerciseSelect(this.value)"></select>
+      <input type="text" id="freeExerciseNameInput" class="input-dark" style="margin-top:6px;" placeholder="Oppure scrivi nome esercizio..." oninput="onFreeExerciseNameTyped(this.value)" onchange="loadLastLogIntoCurrentFreeExercise(this.value)" />
+    </div>
+
+    <div class="card-header-row" style="margin-bottom:6px;">
+      <span class="form-label" style="margin:0;">Serie</span>
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="btn-sm" onclick="addFreeSetRow()">+ Serie</button>
+        <button type="button" class="btn-danger" style="padding:4px 8px; font-size:11px;" onclick="removeFreeSetRow()">- Serie</button>
+      </div>
+    </div>
+
+    <div id="freeSetsList" class="sets-container"></div>
+
+    <div style="display:flex; gap:8px; margin-top:12px;">
+      <button type="button" class="btn-sm" style="flex:1;" onclick="nextFreeExerciseCycle()">+ Esercizio successivo</button>
+      <button type="button" class="btn-success" style="flex:1;" onclick="saveFreeWorkoutSession()">Salva allenamento</button>
+    </div>
+  </div>
+</div>
+    
   <!-- Bottom Navigation Bar (icone) -->
   <nav id="bottomNavBar" class="bottom-nav-bar" aria-label="Navigazione principale">
     <div id="iconDockRow" class="bottom-nav-inner"></div>
@@ -587,6 +642,12 @@
     </div>
   </div>
 
+  <script src="./js/storage.js"></script>
+  <script src="./js/charts.js"></script>
+  <script src="./js/backup.js"></script>
+  <script src="./js/calendar.js"></script>
+  <script src="./js/timer.js"></script>
+  <script src="./js/free-workout.js"></script>
   <script src="app.js?v=28"></script>
   <script src="drive-sync.js?v=28"></script>
 </body>

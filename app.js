@@ -1,54 +1,3 @@
-const APP_VERSION = "v1.3.6";
-const STORAGE_KEY_V3 = "gym_tracker_dashboard_v3";
-
-const DEFAULT_DAYS = [
-  {
-    id: "day_a",
-    name: "Giorno A",
-    subtitle: "Sessione 1",
-    exercises: [
-      { id: "a_ex1", muscle: "Distretto A1", name: "Esercizio Principale A1", sets: 3, repsTarget: "8-10", restSec: 90, rir: "2", note: "" },
-      { id: "a_ex2", muscle: "Distretto A2", name: "Complementare A2", sets: 3, repsTarget: "10-12", restSec: 75, rir: "1-2", note: "" }
-    ]
-  },
-  {
-    id: "day_b",
-    name: "Giorno B",
-    subtitle: "Sessione 2",
-    exercises: [
-      { id: "b_ex1", muscle: "Distretto B1", name: "Esercizio Principale B1", sets: 3, repsTarget: "8-10", restSec: 90, rir: "2", note: "" },
-      { id: "b_ex2", muscle: "Distretto B2", name: "Complementare B2", sets: 3, repsTarget: "10-12", restSec: 75, rir: "1-2", note: "" }
-    ]
-  }
-];
-
-function createCleanInitialState() {
-  return {
-    updatedAt: new Date().toISOString(),
-    lastSyncedAt: null,
-    pendingSync: false,
-    timerSound: "beep",
-    profile: {
-      name: "Atleta",
-      weight: "",
-      focus: "",
-      sport: "",
-      notes: "",
-      customFields: []
-    },
-    goal: {
-      title: "",
-      targetDate: "",
-      targetValue: "",
-      startValue: ""
-    },
-    weightLogs: [],
-    sessionDates: {},
-    activeProgramId: null,
-    programs: []
-  };
-}
-
 let state = loadState();
 let activeView = "dashboard";
 let viewingProgramId = null;
@@ -60,96 +9,6 @@ let selectedCalIso = null;
 let timerSeconds = 90;
 let timerInterval = null;
 let timerRunning = false;
-
-function todayFormatted() {
-  const d = new Date();
-  return d.toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit", year: "numeric" });
-}
-
-function todayIso() {
-  const d = new Date();
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-}
-
-function loadState() {
-  try {
-    const rawV3 = localStorage.getItem(STORAGE_KEY_V3);
-    if (rawV3) {
-      const parsed = JSON.parse(rawV3);
-      if (parsed && Array.isArray(parsed.programs)) {
-        if (!parsed.profile || typeof parsed.profile !== "object") parsed.profile = { name: "Atleta", weight: "", focus: "", sport: "", notes: "", customFields: [] };
-        if (!Array.isArray(parsed.profile.customFields)) parsed.profile.customFields = [];
-        if (!parsed.goal || typeof parsed.goal !== "object") parsed.goal = { title: "", targetDate: "", targetValue: "", startValue: "" };
-        if (!Array.isArray(parsed.weightLogs)) parsed.weightLogs = [];
-        if (!parsed.sessionDates || typeof parsed.sessionDates !== "object") parsed.sessionDates = {};
-        if (!parsed.timerSound) parsed.timerSound = "beep";
-        if (parsed.lastSyncedAt === undefined) parsed.lastSyncedAt = null;
-        if (parsed.pendingSync === undefined) parsed.pendingSync = false;
-        return parsed;
-      }
-    }
-  } catch (e) {
-    console.error("Errore init:", e);
-  }
-
-  const clean = createCleanInitialState();
-  localStorage.setItem(STORAGE_KEY_V3, JSON.stringify(clean));
-  return clean;
-}
-
-function ensureStateExtensions() {
-  if (!state.profile || typeof state.profile !== "object") {
-    state.profile = { name: "Atleta", weight: "", focus: "", sport: "", notes: "", customFields: [] };
-  }
-  if (typeof state.profile.avatar !== "string") state.profile.avatar = "";
-  if (!state.theme) state.theme = "night";
-  if (!state.timerSound) state.timerSound = "beep";
-  if (!Array.isArray(state.profile.customFields)) state.profile.customFields = [];
-  if (!state.goal || typeof state.goal !== "object") state.goal = { title: "", targetDate: "", targetValue: "", startValue: "" };
-  if (!Array.isArray(state.weightLogs)) state.weightLogs = [];
-  if (!state.sessionDates || typeof state.sessionDates !== "object") state.sessionDates = {};
-  if (!Array.isArray(state.programs)) state.programs = [];
-  if (state.lastSyncedAt === undefined) state.lastSyncedAt = null;
-  if (state.pendingSync === undefined) state.pendingSync = false;
-}
-
-function touchUpdatedAt() {
-  state.updatedAt = new Date().toISOString();
-  state.pendingSync = true;
-}
-
-function saveState() {
-  try {
-    touchUpdatedAt();
-    localStorage.setItem(STORAGE_KEY_V3, JSON.stringify(state));
-    if (typeof scheduleGoogleDriveSync === "function") {
-      scheduleGoogleDriveSync();
-    }
-  } catch (e) {
-    console.error("Errore salvataggio:", e);
-  }
-}
-
-function escapeHtml(str) {
-  if (str === null || str === undefined) return "";
-  return String(str)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
-}
-
-function showToast(msg) {
-  const t = document.getElementById("toast");
-  t.textContent = msg;
-  t.classList.add("show");
-  clearTimeout(t._hideTimeout);
-  t._hideTimeout = setTimeout(() => t.classList.remove("show"), 1900);
-}
 
 function getActiveProgram() {
   return state.programs.find(p => p.id === state.activeProgramId) || null;
@@ -174,11 +33,11 @@ function switchToSubView(viewName, pushHistory = true) {
   const timerBar = document.getElementById("timerBar");
   const bottomNav = document.getElementById("bottomNavBar");
   if (timerBar) {
-    if (viewName === "workout" && !editMode) timerBar.classList.add("visible");
+    if ((viewName === "workout" && !editMode) || viewName === "freeWorkout") timerBar.classList.add("visible");
     else timerBar.classList.remove("visible");
   }
   if (bottomNav) {
-    bottomNav.style.display = (viewName === "workout") ? "none" : "flex";
+    bottomNav.style.display = (viewName === "workout" || viewName === "freeWorkout") ? "none" : "flex";
   }
   activeView = viewName;
   window.scrollTo(0, 0);
@@ -319,11 +178,11 @@ function openWeightHistoryView() {
   renderWeightHistoryPage();
 }
 
-
-const DEFAULT_ICON_ORDER = ["home", "workout", "plans", "new_plan", "weight", "charts", "calendar", "options"];
+const DEFAULT_ICON_ORDER = ["home", "workout", "free", "plans", "new_plan", "weight", "charts", "calendar", "options"];
 const ICON_META = {
   home:     { icon: "🏠", label: "Home",      action: "backToDashboard()" },
   workout:  { icon: "🏋️", label: "Allenati",  action: "openActiveWorkoutFromDash()" },
+  free:     { icon: "⚡", label: "Libero",    action: "openFreeWorkoutModal()" },
   plans:    { icon: "📋", label: "Schede",    action: "openPlansView(false)" },
   new_plan: { icon: "➕", label: "Nuova",     action: "openPlansView(true)" },
   weight:   { icon: "⚖️", label: "Peso",      action: "openWeightHistoryView()" },
@@ -407,7 +266,6 @@ function moveIconOrder(idx, delta) {
   renderIconDock();
   renderIconOrderManager();
 }
-
 
 function openPlansView(openForm) {
   ensureStateExtensions();
@@ -511,8 +369,6 @@ function renderDashboard() {
   const sEl = document.getElementById("profDisplaySport"); if (sEl) sEl.textContent = p.sport || "Da impostare";
   document.getElementById("profDisplayNotes").textContent = p.notes || "";
 
-
-
   const latestW = getLatestWeightEntry();
   const currWeightDisp = latestW ? `${latestW.weight} kg` : (p.weight ? `${p.weight} kg` : "-- kg");
   document.getElementById("dashCurrentWeightVal").textContent = currWeightDisp;
@@ -539,6 +395,7 @@ function renderDashboard() {
       </div>
       ${daysNames ? `<div class="card-sub">${escapeHtml(daysNames)}</div>` : ""}
       <button class="btn-primary" onclick="openProgramWorkout('${activeProg.id}')">Avvia allenamento</button>
+      <button type="button" class="btn-sm" style="width:100%;" onclick="openFreeWorkoutModal()">Allenamento libero</button>
       <div style="display:flex; justify-content:flex-end;">
         <button class="btn-sm" onclick="archiveActiveProgram('${activeProg.id}')">Archivia Scheda</button>
       </div>
@@ -547,6 +404,7 @@ function renderDashboard() {
     activeCard.innerHTML = `
       <div class="section-kicker">Scheda Attuale</div>
       <div class="card-title">Nessuna scheda attiva</div>
+      <button type="button" class="btn-sm" style="width:100%;" onclick="openFreeWorkoutModal()">Allenamento libero</button>
       <div class="card-sub">Crea una nuova scheda, carica un JSON o riattiva una scheda archiviata.</div>
     `;
   }
@@ -700,297 +558,6 @@ function saveProfile() {
   showToast("Profilo salvato");
 }
 
-/* ==================== OBIETTIVO & CALENDARIO ==================== */
-function saveMainGoal() {
-  ensureStateExtensions();
-  const title = document.getElementById("goalTitleInput").value.trim();
-  const targetDate = document.getElementById("goalDateInput").value;
-  const targetValue = document.getElementById("goalTargetNumInput").value.trim();
-  const startValue = document.getElementById("goalStartNumInput").value.trim();
-
-  const hadGoal = Boolean(state.goal?.title || state.goal?.targetDate);
-  if (!title && !targetDate && hadGoal && !confirm("Vuoi cancellare l'obiettivo principale attuale?")) {
-    return;
-  }
-
-  state.goal = { title, targetDate, targetValue, startValue };
-  saveState();
-  renderGoalCalendar();
-  showToast(title || targetDate ? "Obiettivo aggiornato" : "Obiettivo rimosso");
-}
-
-function changeCalMonth(delta) {
-  calMonth += delta;
-  if (calMonth < 0) { calMonth = 11; calYear -= 1; }
-  else if (calMonth > 11) { calMonth = 0; calYear += 1; }
-  renderGoalCalendar();
-}
-
-function hasValidSetMetrics(setObj) {
-  if (!setObj) return false;
-  const w = parseFloat(String(setObj.weight || "").replace(",", "."));
-  const r = parseFloat(String(setObj.reps || "").replace(",", "."));
-  return (!isNaN(w) && w > 0) || (!isNaN(r) && r > 0);
-}
-
-function collectLoggedDatesMap() {
-  const map = {};
-  const seenPerDate = {};
-
-  function addEntry(iso, entry) {
-    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return;
-    if (!map[iso]) map[iso] = [];
-    if (!seenPerDate[iso]) seenPerDate[iso] = new Set();
-    const key = `${entry.programId || entry.program}__${entry.sessionKey}__${entry.lines.join("|")}`;
-    if (seenPerDate[iso].has(key)) return;
-    seenPerDate[iso].add(key);
-    map[iso].push(entry);
-  }
-
-  Object.keys(state.sessionDates || {}).forEach(iso => {
-    const list = state.sessionDates[iso] || [];
-    list.forEach(rec => {
-      const prog = (state.programs || []).find(p => p.id === rec.programId);
-      if (!prog) return;
-      const sKey = rec.sessionKey || getSessionKey(rec.week || 1, rec.dayId || "day_a");
-      const dayLog = (prog.logs && prog.logs[sKey]) || {};
-      const lines = [];
-      let totalDone = 0;
-
-      Object.keys(dayLog).forEach(exId => {
-        const sets = dayLog[exId] || [];
-        const doneCount = sets.filter(s => s && s.done && hasValidSetMetrics(s)).length;
-        if (doneCount > 0) {
-          totalDone += doneCount;
-          const exObj = (prog.days || []).flatMap(d => d.exercises || []).find(e => e.id === exId);
-          lines.push(`${exObj ? exObj.name : exId}: ${doneCount}/${sets.length} serie`);
-        }
-      });
-
-      if (totalDone > 0) {
-        addEntry(iso, {
-          isWorkout: true,
-          recordKey: rec.key || `${prog.id}__${sKey}`,
-          programId: prog.id,
-          program: prog.name,
-          sessionKey: sKey,
-          week: rec.week || 1,
-          dayId: rec.dayId || "day_a",
-          dayName: rec.dayName || "Giorno",
-          lines: [`Sett. ${rec.week || 1} • ${rec.dayName || "Giorno"}`, ...lines],
-          note: (prog.notes && prog.notes[sKey]) || ""
-        });
-      }
-    });
-  });
-
-  (state.weightLogs || []).forEach(w => {
-    addEntry(w.date, {
-      isWorkout: false,
-      programId: "weight",
-      program: "Peso corporeo",
-      sessionKey: "weight",
-      lines: [`Rilevazione peso: ${w.weight} kg`],
-      note: ""
-    });
-  });
-
-  return map;
-}
-
-function renderGoalCalendar() {
-  const monthNames = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"];
-  document.getElementById("calMonthTitle").textContent = `${monthNames[calMonth]} ${calYear}`;
-
-  const grid = document.getElementById("calDaysGrid");
-  grid.innerHTML = "";
-
-  const firstDay = new Date(calYear, calMonth, 1);
-  const startOffset = (firstDay.getDay() + 6) % 7;
-  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
-  const loggedMap = collectLoggedDatesMap();
-
-  for (let e = 0; e < startOffset; e++) {
-    const emptyCell = document.createElement("div");
-    emptyCell.className = "cal-day-btn empty";
-    grid.appendChild(emptyCell);
-  }
-
-  for (let d = 1; d <= daysInMonth; d++) {
-    const mm = String(calMonth + 1).padStart(2, "0");
-    const dd = String(d).padStart(2, "0");
-    const iso = `${calYear}-${mm}-${dd}`;
-    const entries = loggedMap[iso] || [];
-
-    const hasWorkout = entries.some(e => e.isWorkout);
-    const hasWeight = entries.some(e => e.programId === "weight");
-    const hasDayNote = Boolean(getCalendarDayNote(iso).trim());
-
-    let typeClass = "";
-    if (hasWorkout && hasWeight) typeClass = " has-both";
-    else if (hasWorkout) typeClass = " has-workout";
-    else if (hasWeight) typeClass = " has-weight";
-    else if (hasDayNote) typeClass = " has-note";
-
-    const icons = [];
-    if (hasWorkout) icons.push("🏋️");
-    if (hasWeight) icons.push("⚖️");
-    if (hasDayNote) icons.push("📝");
-    const iconsHtml = icons.length ? `<span class="cal-icons-row">${icons.join("")}</span>` : "";
-
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "cal-day-btn" + typeClass + (selectedCalIso === iso ? " selected" : "");
-    btn.innerHTML = `<span>${d}</span>${iconsHtml}`;
-    btn.onclick = () => {
-      selectedCalIso = iso;
-      renderGoalCalendar();
-      showCalendarDayDetail(iso, entries);
-    };
-    grid.appendChild(btn);
-  }
-
-  if (selectedCalIso && selectedCalIso.startsWith(`${calYear}-${String(calMonth + 1).padStart(2, "0")}`)) {
-    showCalendarDayDetail(selectedCalIso, loggedMap[selectedCalIso] || []);
-  } else {
-    document.getElementById("calDayDetail").classList.add("hidden");
-  }
-}
-
-function getCalendarDayNote(iso) {
-  if (!state.calendarNotes || typeof state.calendarNotes !== "object") state.calendarNotes = {};
-  return state.calendarNotes[iso] || "";
-}
-
-function saveCalendarDayNote(iso, val) {
-  if (!state.calendarNotes || typeof state.calendarNotes !== "object") state.calendarNotes = {};
-  const str = String(val || "");
-  if (str.trim()) {
-    state.calendarNotes[iso] = str;
-  } else {
-    delete state.calendarNotes[iso];
-  }
-  saveState();
-  // Aggiorna l'icona del giorno senza perdere il focus della textarea
-  const grid = document.getElementById("calDaysGrid");
-  if (grid && selectedCalIso === iso) {
-    const label = document.getElementById("calDayNoteStatus");
-    if (label) label.textContent = str.trim() ? "• Salvata" : "";
-  }
-}
-window.saveCalendarDayNote = saveCalendarDayNote;
-
-function showCalendarDayDetail(iso, entries) {
-  const box = document.getElementById("calDayDetail");
-  box.classList.remove("hidden");
-  const curDayNote = getCalendarDayNote(iso);
-
-  const noteBoxHtml = `
-    <div style="margin-top:10px; padding-top:8px; border-top:1px dashed #334155;">
-      <label class="form-label" for="calDayNoteInput" style="display:flex; justify-content:space-between; align-items:center;">
-        <span>Note del giorno (autosalvataggio)</span>
-        <span id="calDayNoteStatus" style="font-size:11px; color:#38bdf8;">${curDayNote.trim() ? "• Salvata" : ""}</span>
-      </label>
-      <textarea id="calDayNoteInput" class="notes-area" style="min-height:68px; margin-top:4px;" placeholder="Scrivi una nota per questo giorno..." oninput="saveCalendarDayNote('${iso}', this.value)" onchange="saveCalendarDayNote('${iso}', this.value)">${escapeHtml(curDayNote)}</textarea>
-    </div>
-  `;
-
-  if (!entries || entries.length === 0) {
-    box.innerHTML = `<strong>${formatIsoDateFull(iso)}</strong><div class="card-sub">Nessuna attività o pesata registrata in questa data.</div>${noteBoxHtml}`;
-    return;
-  }
-
-  const itemsHtml = entries.map((en, idx) => {
-    const icon = en.isWorkout ? "🏋️ " : (en.programId === "weight" ? "⚖️ " : "• ");
-    const linesHtml = (en.lines || []).map(l => `<div>• ${escapeHtml(l)}</div>`).join("");
-    const noteHtml = en.note ? `<div class="card-sub">Note: ${escapeHtml(en.note)}</div>` : "";
-    let controlsHtml = "";
-
-    if (en.isWorkout) {
-      const dateInputId = `calMoveDate_${iso}_${idx}`;
-      controlsHtml = `
-        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-top:6px;">
-          <input type="date" id="${dateInputId}" class="input-dark" style="max-width:165px; padding:5px 8px; font-size:12px;" value="${escapeHtml(iso)}" />
-          <button type="button" class="btn-sm" onclick="moveCalendarWorkoutDate('${iso}', '${escapeHtml(en.programId)}', '${escapeHtml(en.sessionKey)}', '${escapeHtml(en.recordKey)}', '${dateInputId}')">Sposta data</button>
-          <button type="button" class="btn-danger" style="padding:5px 9px; font-size:11px;" onclick="deleteCalendarWorkoutEntry('${iso}', '${escapeHtml(en.programId)}', '${escapeHtml(en.sessionKey)}', '${escapeHtml(en.recordKey)}')">Elimina seduta</button>
-        </div>
-      `;
-    }
-
-    return `<div style="margin-top:6px; padding-top:6px; border-top:1px solid #1e293b;"><strong>${icon}${escapeHtml(en.program)}</strong>${linesHtml}${noteHtml}${controlsHtml}</div>`;
-  }).join("");
-
-  box.innerHTML = `<strong>Dettaglio ${formatIsoDateFull(iso)}</strong>${itemsHtml}${noteBoxHtml}`;
-}
-
-function moveCalendarWorkoutDate(fromIso, programId, sessionKey, recordKey, inputId) {
-  const inp = document.getElementById(inputId);
-  const newIso = inp ? inp.value : "";
-  if (!newIso || !/^\d{4}-\d{2}-\d{2}$/.test(newIso)) {
-    showToast("Seleziona una data valida");
-    return;
-  }
-  if (newIso === fromIso) {
-    showToast("La data è già quella selezionata");
-    return;
-  }
-
-  ensureStateExtensions();
-  const srcList = state.sessionDates[fromIso] || [];
-  const recIndex = srcList.findIndex(r => (r.key || `${r.programId}__${r.sessionKey}`) === recordKey);
-  if (recIndex === -1) {
-    showToast("Seduta non trovata");
-    return;
-  }
-
-  const [moved] = srcList.splice(recIndex, 1);
-  if (srcList.length === 0) delete state.sessionDates[fromIso];
-
-  moved.recordedAt = new Date().toISOString();
-  if (!Array.isArray(state.sessionDates[newIso])) state.sessionDates[newIso] = [];
-  if (!state.sessionDates[newIso].some(r => (r.key || `${r.programId}__${r.sessionKey}`) === recordKey)) {
-    state.sessionDates[newIso].push(moved);
-  }
-
-  const prog = (state.programs || []).find(p => p.id === programId);
-  if (prog) {
-    if (!prog.sessionDatesMap || typeof prog.sessionDatesMap !== "object") prog.sessionDatesMap = {};
-    if (prog.sessionDatesMap[sessionKey] === fromIso || !prog.sessionDatesMap[sessionKey]) {
-      prog.sessionDatesMap[sessionKey] = newIso;
-    }
-  }
-
-  selectedCalIso = newIso;
-  const [y, m] = newIso.split("-").map(Number);
-  calYear = y;
-  calMonth = m - 1;
-
-  saveState();
-  renderGoalCalendar();
-  showToast(`Seduta spostata al ${formatIsoDateFull(newIso)}`);
-}
-
-function deleteCalendarWorkoutEntry(iso, programId, sessionKey, recordKey) {
-  if (!confirm("Rimuovere questa seduta dal calendario? (I log delle serie restano nella scheda)")) return;
-  ensureStateExtensions();
-
-  if (Array.isArray(state.sessionDates[iso])) {
-    state.sessionDates[iso] = state.sessionDates[iso].filter(
-      r => (r.key || `${r.programId}__${r.sessionKey}`) !== recordKey
-    );
-    if (state.sessionDates[iso].length === 0) delete state.sessionDates[iso];
-  }
-
-  const prog = (state.programs || []).find(p => p.id === programId);
-  if (prog && prog.sessionDatesMap && prog.sessionDatesMap[sessionKey] === iso) {
-    delete prog.sessionDatesMap[sessionKey];
-  }
-
-  saveState();
-  renderGoalCalendar();
-  showToast("Seduta rimossa dal calendario");
-}
-
 /* ==================== PESO ATTUALE & STORICO PESO ==================== */
 function upsertWeightForDate(isoDate, numWeight) {
   ensureStateExtensions();
@@ -1078,197 +645,6 @@ function renderWeightHistoryPage() {
   });
 }
 
-/* ==================== GRAFICI DEDICATI ==================== */
-function renderLineChart(svgId, points, strokeColor) {
-  const svg = document.getElementById(svgId);
-  if (!svg) return;
-  const W = 360, H = 175, padL = 42, padR = 14, padT = 16, padB = 28;
-  const plotW = W - padL - padR, plotH = H - padT - padB;
-
-  if (!points || points.length === 0) {
-    svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" fill="#94a3b8" font-size="12" text-anchor="middle">Nessun dato registrato</text>`;
-    return;
-  }
-
-  const vals = points.map(p => Number(p.value) || 0);
-  let minV = Math.min(...vals), maxV = Math.max(...vals);
-  if (minV === maxV) { minV = Math.max(0, minV - 1); maxV = maxV + 1; }
-  else { const m = (maxV - minV) * 0.15; minV = Math.max(0, minV - m); maxV = maxV + m; }
-
-  const yFor = v => padT + plotH - ((v - minV) / (maxV - minV)) * plotH;
-  const xFor = i => points.length === 1 ? padL + plotW / 2 : padL + (i / (points.length - 1)) * plotW;
-
-  let gridHtml = "";
-  for (let g = 0; g <= 3; g++) {
-    const frac = g / 3;
-    const yPos = padT + plotH * (1 - frac);
-    const tickVal = minV + (maxV - minV) * frac;
-    gridHtml += `<line x1="${padL}" y1="${yPos.toFixed(1)}" x2="${W - padR}" y2="${yPos.toFixed(1)}" stroke="#1e293b" stroke-width="1" />`;
-    gridHtml += `<text x="${padL - 5}" y="${(yPos + 3).toFixed(1)}" fill="#94a3b8" font-size="9" text-anchor="end">${tickVal.toFixed(1)}</text>`;
-  }
-
-  const coords = points.map((pt, i) => ({ x: xFor(i), y: yFor(Number(pt.value) || 0), label: pt.label }));
-  const pathD = coords.map((c, i) => `${i === 0 ? "M" : "L"}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
-  let dotsHtml = "";
-  coords.forEach((c, idx) => {
-    dotsHtml += `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.5" fill="${strokeColor}" />`;
-    const showLabel = coords.length <= 7 || idx === 0 || idx === coords.length - 1 || idx % Math.ceil(coords.length / 5) === 0;
-    if (showLabel) dotsHtml += `<text x="${c.x.toFixed(1)}" y="${H - 8}" fill="#94a3b8" font-size="9" text-anchor="middle">${escapeHtml(c.label)}</text>`;
-  });
-
-  svg.innerHTML = `${gridHtml}<path d="${pathD}" fill="none" stroke="${strokeColor}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />${dotsHtml}`;
-}
-
-function getProgramMuscleGroups(prog) {
-  const set = new Set();
-  if (!prog || !Array.isArray(prog.days)) return [];
-  prog.days.forEach(d => {
-    (d.exercises || []).forEach(ex => {
-      const m = (ex.muscle || "").trim();
-      if (m) set.add(m);
-    });
-  });
-  return Array.from(set).sort((a, b) => a.localeCompare(b, "it"));
-}
-
-function computeSessionMetrics(prog, week, day, muscleFilter) {
-  if (!prog) return { label: "", volume: 0, maxLoad: 0, intensity: 0, hasData: false };
-  const sKey = getSessionKey(week, day.id);
-  const dayLogs = (prog.logs && prog.logs[sKey]) ? prog.logs[sKey] : {};
-  const filter = (muscleFilter && muscleFilter !== "__all__") ? muscleFilter : null;
-  let volume = 0, maxLoad = 0, sumWeight = 0, weightCount = 0;
-
-  (day.exercises || []).forEach(ex => {
-    if (filter && (ex.muscle || "").trim() !== filter) return;
-    const sets = dayLogs[ex.id] || [];
-    sets.forEach(s => {
-      const w = parseFloat(String(s.weight || "").replace(",", "."));
-      const r = parseFloat(String(s.reps || "").replace(",", "."));
-      if (!isNaN(w) && w > 0) {
-        if (w > maxLoad) maxLoad = w;
-        sumWeight += w;
-        weightCount++;
-        if (!isNaN(r) && r > 0) volume += w * r;
-      }
-    });
-  });
-
-  return {
-    label: `S${week} ${day.name.replace("Giorno ", "G")}`,
-    volume: Math.round(volume),
-    maxLoad: Number(maxLoad.toFixed(1)),
-    intensity: weightCount > 0 ? Number((sumWeight / weightCount).toFixed(1)) : 0,
-    hasData: volume > 0 || maxLoad > 0 || weightCount > 0
-  };
-}
-
-const DAY_PALETTE = ["#38bdf8", "#10b981", "#f59e0b", "#f472b6", "#a78bfa", "#fb7185", "#2dd4bf"];
-
-function renderMultiLineChart(svgId, legendId, daysList, weeksCount, metricKey, muscleFilter) {
-  const svg = document.getElementById(svgId);
-  const legend = document.getElementById(legendId);
-  if (!svg) return;
-  const W = 360, H = 175, padL = 42, padR = 14, padT = 16, padB = 28;
-  const plotW = W - padL - padR, plotH = H - padT - padB;
-
-  if (!daysList || daysList.length === 0 || weeksCount < 1) {
-    svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" fill="#94a3b8" font-size="12" text-anchor="middle">Nessun dato registrato</text>`;
-    if (legend) legend.innerHTML = "";
-    return;
-  }
-
-  const baseProg = getActiveProgram() || state.programs[0];
-  const filter = (muscleFilter && muscleFilter !== "__all__") ? muscleFilter : null;
-  const seriesPerDay = daysList.map((day, dIdx) => {
-    const color = DAY_PALETTE[dIdx % DAY_PALETTE.length];
-    const pts = [];
-    for (let w = 1; w <= weeksCount; w++) {
-      const m = computeSessionMetrics(baseProg, w, day, filter);
-      pts.push({ week: w, label: `S${w}`, value: m[metricKey] || 0, hasData: m.hasData });
-    }
-    return { dayId: day.id, dayName: day.name, color, pts };
-  }).filter(s => !filter || s.pts.some(p => p.hasData));
-
-  const allVals = seriesPerDay.flatMap(s => s.pts.filter(p => p.hasData).map(p => p.value));
-  if (allVals.length === 0) {
-    svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" fill="#94a3b8" font-size="12" text-anchor="middle">Nessun dato registrato</text>`;
-    if (legend) legend.innerHTML = "";
-    return;
-  }
-
-  let minV = Math.min(...allVals), maxV = Math.max(...allVals);
-  if (minV === maxV) { minV = Math.max(0, minV - 1); maxV = maxV + 1; }
-  else { const m = (maxV - minV) * 0.15; minV = Math.max(0, minV - m); maxV = maxV + m; }
-
-  const yFor = v => padT + plotH - ((v - minV) / (maxV - minV)) * plotH;
-  const xFor = i => weeksCount === 1 ? padL + plotW / 2 : padL + (i / (weeksCount - 1)) * plotW;
-
-  let gridHtml = "";
-  for (let g = 0; g <= 3; g++) {
-    const frac = g / 3;
-    const yPos = padT + plotH * (1 - frac);
-    const tickVal = minV + (maxV - minV) * frac;
-    gridHtml += `<line x1="${padL}" y1="${yPos.toFixed(1)}" x2="${W - padR}" y2="${yPos.toFixed(1)}" stroke="#1e293b" stroke-width="1" />`;
-    gridHtml += `<text x="${padL - 5}" y="${(yPos + 3).toFixed(1)}" fill="#94a3b8" font-size="9" text-anchor="end">${tickVal.toFixed(1)}</text>`;
-  }
-  for (let w = 1; w <= weeksCount; w++) {
-    gridHtml += `<text x="${xFor(w - 1).toFixed(1)}" y="${H - 8}" fill="#94a3b8" font-size="9" text-anchor="middle">S${w}</text>`;
-  }
-
-  let linesHtml = "";
-  seriesPerDay.forEach(s => {
-    const activePts = s.pts.filter(p => p.hasData);
-    if (activePts.length === 0) return;
-    const pathD = activePts.map((p, idx) => `${idx === 0 ? "M" : "L"}${xFor(p.week - 1).toFixed(1)},${yFor(p.value).toFixed(1)}`).join(" ");
-    linesHtml += `<path d="${pathD}" fill="none" stroke="${s.color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />`;
-    activePts.forEach(p => { linesHtml += `<circle cx="${xFor(p.week - 1).toFixed(1)}" cy="${yFor(p.value).toFixed(1)}" r="3.5" fill="${s.color}" />`; });
-  });
-
-  svg.innerHTML = gridHtml + linesHtml;
-  if (legend) {
-    legend.innerHTML = seriesPerDay.map(s => `<span><span class="legend-dot" style="background:${s.color}"></span>${escapeHtml(s.dayName)}</span>`).join("");
-  }
-}
-
-function renderDedicatedCharts() {
-  const prog = getActiveProgram() || (state.programs && state.programs[0]);
-  const daysList = (prog && Array.isArray(prog.days)) ? prog.days : [];
-  const dur = (prog && prog.durationWeeks) ? prog.durationWeeks : 6;
-
-  const filterSel = document.getElementById("chartMuscleFilter");
-  let selectedMuscle = "__all__";
-  if (filterSel) {
-    const prev = filterSel.value || "__all__";
-    const muscles = getProgramMuscleGroups(prog);
-    filterSel.innerHTML = `<option value="__all__">Totale (tutti i gruppi)</option>` +
-      muscles.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join("");
-    if (prev !== "__all__" && muscles.includes(prev)) {
-      filterSel.value = prev;
-    } else {
-      filterSel.value = "__all__";
-    }
-    selectedMuscle = filterSel.value;
-  }
-
-  let lastVol = 0, lastLoad = 0, lastInt = 0;
-  if (prog && daysList.length > 0) {
-    for (let w = dur; w >= 1; w--) {
-      for (let d = 0; d < daysList.length; d++) {
-        const m = computeSessionMetrics(prog, w, daysList[d], selectedMuscle);
-        if (m.hasData) { lastVol = m.volume; lastLoad = m.maxLoad; lastInt = m.intensity; w = 0; break; }
-      }
-    }
-  }
-
-  document.getElementById("chartVolBadge").textContent = `${lastVol} kg·rip`;
-  document.getElementById("chartLoadBadge").textContent = `${lastLoad} kg`;
-  document.getElementById("chartIntBadge").textContent = `${lastInt} kg`;
-
-  renderMultiLineChart("chartVolumeSvg", "chartVolumeLegend", daysList, dur, "volume", selectedMuscle);
-  renderMultiLineChart("chartMaxLoadSvg", "chartMaxLoadLegend", daysList, dur, "maxLoad", selectedMuscle);
-  renderMultiLineChart("chartIntensitySvg", "chartIntensityLegend", daysList, dur, "intensity", selectedMuscle);
-}
-
 /* ==================== WORKOUT TRACKER LOGIC ==================== */
 function isReadOnlyMode() {
   const prog = getViewingProgram();
@@ -1312,7 +688,8 @@ function renderWorkoutView() {
   if (prog.currentWeek > dur) prog.currentWeek = dur;
   weekSel.value = String(prog.currentWeek);
 
-  document.getElementById("copyPrevBtn").style.display = (!readOnly && prog.currentWeek > 1) ? "inline-block" : "none";
+  const copyPrevBtn = document.getElementById("copyPrevBtn");
+  if (copyPrevBtn) copyPrevBtn.style.display = "none";
   document.getElementById("editToggleBtn").style.display = readOnly ? "none" : "inline-block";
   document.getElementById("editToggleBtn").classList.toggle("active", editMode);
   document.getElementById("editToggleBtn").textContent = editMode ? "Fine" : "Modifica";
@@ -1510,7 +887,7 @@ function saveExFromForm() {
     showToast("Esercizio aggiornato");
   } else {
     if (!Array.isArray(day.exercises)) day.exercises = [];
-  day.exercises.push({
+    day.exercises.push({
       id: "ex_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
       muscle,
       name,
@@ -1667,6 +1044,11 @@ function renderExercises(prog, readOnly) {
     const prevExNote = (prevKey && prog.exerciseNotes[prevKey] && prog.exerciseNotes[prevKey][ex.id]) ? prog.exerciseNotes[prevKey][ex.id] : "";
     const effectiveName = curVariant || ex.name;
 
+    const canCopyPrevEx = (!readOnly && prevWeek && Array.isArray(prevSetsData) && prevSetsData.some(s => s && (s.weight || s.reps)));
+    const copyPrevBtnHtml = canCopyPrevEx
+      ? `<button type="button" class="btn-sm" onclick="copyPreviousWeekForExercise('${ex.id}')">Copia S${prevWeek}</button>`
+      : "";
+
     const card = document.createElement("div");
     card.className = "ex-card" + (allDone ? " completed" : "") + (inSS ? " ss-group-card" : "");
 
@@ -1714,6 +1096,7 @@ function renderExercises(prog, readOnly) {
         <div class="ex-tag-row">
           <span class="ex-muscle">${escapeHtml(ex.muscle || "")}</span>
           <span class="ex-meta-pill">${ex.sets}x${escapeHtml(ex.repsTarget || "-")} • Rec ${ex.restSec === 0 ? "0s (No rec)" : (ex.restSec + "s")}</span>
+          ${copyPrevBtnHtml}
         </div>
         <div class="ex-name">${escapeHtml(effectiveName)}${inSS ? ` <span class="method-pill">SS ${escapeHtml(ex.groupTag)}</span>` : ""}${curVariant ? ` <span class="ex-variant-pill">Variante</span>` : ""}</div>
         <div class="ex-orig-sub">Originale scheda: <strong>${escapeHtml(ex.name)}</strong>${prevVariant ? ` • Ultima volta: <span style="color:#fbbf24;">${escapeHtml(prevVariant)}</span>` : ""}</div>
@@ -1722,7 +1105,7 @@ function renderExercises(prog, readOnly) {
       </div>
       <div class="sets-container">${setsHtml}</div>
       <div class="ex-session-note-wrap">
-        <label class="ex-session-note-label">Nota esercizio (autosalvataggio)${curExNote.trim() ? " • Salvata" : ""}</label>
+        <label class="ex-session-note-label">Nota esercizio${curExNote.trim() ? " • Salvata" : ""}</label>
         ${prevExNote ? `<div class="ex-prev-note-hint">Sett. prec.: ${escapeHtml(prevExNote)}</div>` : ""}
         <textarea class="ex-session-note-input" placeholder="Sensazioni, presa, fermo, fastidi su questo esercizio..." ${readOnly ? "disabled" : ""} oninput="saveSessionExerciseNote('${ex.id}', this.value)" onchange="saveSessionExerciseNote('${ex.id}', this.value)">${escapeHtml(curExNote)}</textarea>
       </div>
@@ -1787,22 +1170,38 @@ function changeWeek(weekVal) {
   renderWorkoutView();
 }
 
-function copyPreviousWeek() {
+function copyPreviousWeekForExercise(exId) {
   if (isReadOnlyMode()) return;
   const prog = getViewingProgram();
-  if (prog.currentWeek <= 1) return;
+  if (!prog || prog.currentWeek <= 1) return;
+
   const day = getCurrentDay(prog);
+  const ex = day?.exercises?.find(e => e.id === exId);
+  if (!day || !ex) return;
+
   const prevKey = getSessionKey(prog.currentWeek - 1, day.id);
   const currKey = getSessionKey(prog.currentWeek, day.id);
-  if (!prog.logs[prevKey]) { showToast("Nessun dato nella settimana precedente"); return; }
+  const prevSets = prog.logs?.[prevKey]?.[exId];
+
+  if (!Array.isArray(prevSets) || !prevSets.some(s => s && (s.weight || s.reps))) {
+    showToast("Nessun dato nella settimana precedente per questo esercizio");
+    return;
+  }
+
   if (!prog.logs[currKey]) prog.logs[currKey] = {};
-  day.exercises.forEach(ex => {
-    const prevSets = prog.logs[prevKey][ex.id];
-    if (prevSets) prog.logs[currKey][ex.id] = prevSets.map(s => ({ weight: s.weight || "", reps: s.reps || "", done: false }));
+  prog.logs[currKey][exId] = Array.from({ length: ex.sets }, (_, i) => {
+    const src = prevSets[i] || {};
+    return {
+      weight: src.weight || "",
+      reps: src.reps || "",
+      done: false
+    };
   });
+
   saveState();
-  renderWorkoutView();
-  showToast("Carichi copiati da Sett. " + (prog.currentWeek - 1));
+  renderExercises(prog, false);
+  updateProgressBadge(prog);
+  showToast(`Carichi copiati da Sett. ${prog.currentWeek - 1}`);
 }
 
 function toggleEditMode() {
@@ -2018,7 +1417,6 @@ function saveWorkoutQuickAddExercise() {
   });
 
   saveState();
-  // Reset quick add form
   if (document.getElementById("qaExName")) document.getElementById("qaExName").value = "";
   if (document.getElementById("qaExMuscle")) document.getElementById("qaExMuscle").value = "";
   if (document.getElementById("qaExSets")) document.getElementById("qaExSets").value = "3";
@@ -2031,199 +1429,6 @@ function saveWorkoutQuickAddExercise() {
 }
 window.saveWorkoutQuickAddExercise = saveWorkoutQuickAddExercise;
 window.saveSessionExerciseNote = saveSessionExerciseNote;
-
-/* ==================== BACKUP & RESTORE ==================== */
-function exportBackup() {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/octet-stream" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `backup_atleta_schede_${todayFormatted().replace(/\//g, "-")}.json`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-function normalizeImportedData(raw) {
-  if (!raw || typeof raw !== "object") return null;
-
-  if (Array.isArray(raw.programs) && raw.programs.length > 0) {
-    const mergedProfile = Object.assign({ name: "Atleta", weight: "", focus: "", sport: "", notes: "", customFields: [] }, raw.profile || {}, {
-      customFields: Array.isArray(raw.profile?.customFields) ? raw.profile.customFields : []
-    });
-    const normalizedPrograms = raw.programs.map((p, idx) => ({
-      id: p.id || ("prog_imp_" + idx + "_" + Date.now()),
-      name: p.name || ("Scheda " + (idx + 1)),
-      goal: p.goal || "",
-      durationWeeks: Math.max(1, Math.min(52, parseInt(p.durationWeeks, 10) || 6)),
-      startDate: p.startDate || todayFormatted(),
-      endDate: p.endDate || null,
-      status: p.status || "active",
-      currentWeek: parseInt(p.currentWeek, 10) || 1,
-      currentDayId: p.currentDayId || (Array.isArray(p.days) && p.days[0] ? p.days[0].id : "day_a"),
-      days: Array.isArray(p.days) && p.days.length > 0 ? p.days : JSON.parse(JSON.stringify(DEFAULT_DAYS)),
-      logs: (p.logs && typeof p.logs === "object") ? p.logs : {},
-      notes: (p.notes && typeof p.notes === "object") ? p.notes : {},
-      sessionDatesMap: (p.sessionDatesMap && typeof p.sessionDatesMap === "object") ? p.sessionDatesMap : {},
-      variantNames: (p.variantNames && typeof p.variantNames === "object") ? p.variantNames : {},
-      exerciseNotes: (p.exerciseNotes && typeof p.exerciseNotes === "object") ? p.exerciseNotes : {}
-    }));
-
-    let activeId = raw.activeProgramId;
-    if (activeId !== null && !normalizedPrograms.some(p => p.id === activeId)) activeId = normalizedPrograms[0].id;
-    if (activeId === undefined) activeId = normalizedPrograms[0].id;
-
-    return {
-      updatedAt: raw.updatedAt || new Date().toISOString(),
-      lastSyncedAt: raw.lastSyncedAt || null,
-      pendingSync: Boolean(raw.pendingSync),
-      timerSound: raw.timerSound || "beep",
-      profile: mergedProfile,
-      goal: Object.assign({ title: "", targetDate: "", targetValue: "", startValue: "" }, raw.goal || {}),
-      weightLogs: Array.isArray(raw.weightLogs) ? raw.weightLogs : [],
-      sessionDates: (raw.sessionDates && typeof raw.sessionDates === "object") ? raw.sessionDates : {},
-      activeProgramId: activeId,
-      programs: normalizedPrograms
-    };
-  }
-  return null;
-}
-
-function applyImportedText(rawText) {
-  let text = String(rawText || "").trim();
-  if (!text) { showToast("Nessun testo da importare"); return; }
-  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
-  const parsed = JSON.parse(text);
-  const normalized = normalizeImportedData(parsed);
-  if (normalized) {
-    state = normalized;
-    saveState();
-    applyTheme(getCurrentTheme());
-    applyTimerSoundUI();
-    renderDashboard();
-    showToast("Backup ripristinato!");
-  } else {
-    showToast("Formato backup non riconosciuto");
-  }
-}
-
-function importBackup(event) {
-  const inputEl = event && event.target ? event.target : document.getElementById("importFile");
-  const file = inputEl && inputEl.files ? inputEl.files[0] : null;
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    try { applyImportedText(e.target.result || ""); }
-    catch (err) { console.error("Errore importazione backup:", err); showToast("Errore lettura file JSON"); }
-    finally { if (inputEl) inputEl.value = ""; }
-  };
-  reader.readAsText(file, "UTF-8");
-}
-
-/* ==================== TIMER & SUONI ==================== */
-function formatTime(sec) {
-  const m = Math.floor(sec / 60);
-  const s = sec % 60;
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-}
-
-function updateTimerUI() {
-  const tb = document.getElementById("timerBar");
-  if (tb && (activeView !== "workout" || editMode)) { tb.classList.remove("visible"); }
-  const disp = document.getElementById("timerDisplay");
-  const btn = document.getElementById("timerToggleBtn");
-  disp.textContent = formatTime(timerSeconds);
-  disp.classList.toggle("running", timerRunning && timerSeconds > 0);
-  disp.classList.toggle("finished", timerSeconds === 0);
-  btn.textContent = timerRunning ? "Pausa" : "Avvia";
-}
-
-function setTimerSound(soundName) {
-  ensureStateExtensions();
-  const valid = ["beep", "double", "bell", "silent"];
-  state.timerSound = valid.includes(soundName) ? soundName : "beep";
-  saveState();
-  applyTimerSoundUI();
-  playBeep();
-  showToast("Suono timer aggiornato");
-}
-
-function applyTimerSoundUI() {
-  ensureStateExtensions();
-  const val = state.timerSound || "beep";
-  const selCreate = document.getElementById("newPlanTimerSound");
-  if (selCreate) selCreate.value = val;
-  const selEdit = document.getElementById("editProgramTimerSound");
-  if (selEdit) selEdit.value = val;
-  const selOpt = document.getElementById("optionsTimerSound");
-  if (selOpt) selOpt.value = val;
-  const vt = document.getElementById("appVersionFooterText");
-  if (vt) vt.textContent = APP_VERSION;
-}
-
-function playTone(ctx, freq, startOffset, duration, type = "sine", vol = 0.16) {
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(freq, ctx.currentTime + startOffset);
-  gain.gain.setValueAtTime(vol, ctx.currentTime + startOffset);
-  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + startOffset + duration);
-  osc.connect(gain);
-  gain.connect(ctx.destination);
-  osc.start(ctx.currentTime + startOffset);
-  osc.stop(ctx.currentTime + startOffset + duration);
-}
-
-function playBeep() {
-  ensureStateExtensions();
-  const mode = state.timerSound || "beep";
-  if (mode === "silent") return;
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    if (ctx.state === "suspended") ctx.resume();
-
-    if (mode === "beep") {
-      playTone(ctx, 880, 0, 0.25, "sine", 0.16);
-    } else if (mode === "double") {
-      playTone(ctx, 880, 0, 0.14, "square", 0.12);
-      playTone(ctx, 1175, 0.20, 0.16, "square", 0.12);
-    } else if (mode === "bell") {
-      playTone(ctx, 1046.5, 0, 0.65, "triangle", 0.22);
-      playTone(ctx, 2093, 0, 0.45, "sine", 0.10);
-    }
-  } catch (e) {}
-}
-
-function startTimerWithSeconds(sec) {
-  clearInterval(timerInterval);
-  timerSeconds = sec;
-  timerRunning = true;
-  updateTimerUI();
-  timerInterval = setInterval(() => {
-    if (timerSeconds > 0) {
-      timerSeconds--;
-      updateTimerUI();
-      if (timerSeconds === 0) {
-        timerRunning = false;
-        clearInterval(timerInterval);
-        updateTimerUI();
-        playBeep();
-        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-        showToast("Recupero terminato!");
-      }
-    }
-  }, 1000);
-}
-
-function toggleTimer() {
-  if (timerRunning) { clearInterval(timerInterval); timerRunning = false; updateTimerUI(); }
-  else { if (timerSeconds === 0) timerSeconds = 90; startTimerWithSeconds(timerSeconds); }
-}
-
-function adjustTimer(delta) { timerSeconds = Math.max(0, timerSeconds + delta); updateTimerUI(); }
 
 let draftAvatar = "";
 
@@ -2462,7 +1667,6 @@ function zeroBuilderRest(dayIdx, exIdx) {
   renderProgramBuilder();
   showToast("Recupero azzerato (0s)");
 }
-
 
 function toggleBuilderDays() {
   const c = document.getElementById("builderDaysContainer");
@@ -2703,7 +1907,7 @@ function createAndOpenProgram() {
   const goal = (document.getElementById("newPlanGoal")?.value || "").trim();
   const selectedSound = document.getElementById("newPlanTimerSound")?.value;
   if (selectedSound) {
-    const valid = ["beep", "double", "bell", "silent"];
+    const valid = ["beep", "double", "bell", "custom", "silent"];
     state.timerSound = valid.includes(selectedSound) ? selectedSound : "beep";
   }
 
@@ -2783,7 +1987,7 @@ function createNewProgram(forceActive) {
   const wantActive = (typeof forceActive === "boolean") ? forceActive : (chkEl ? chkEl.checked : true);
   const selectedSound = document.getElementById("newPlanTimerSound")?.value;
   if (selectedSound) {
-    const valid = ["beep", "double", "bell", "silent"];
+    const valid = ["beep", "double", "bell", "custom", "silent"];
     state.timerSound = valid.includes(selectedSound) ? selectedSound : "beep";
   }
 
