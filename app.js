@@ -969,7 +969,7 @@ function renderExercises(prog, readOnly) {
 
   if (editMode && !readOnly) {
     if (!day.exercises || day.exercises.length === 0) {
-      container.innerHTML = `<div class="card-sub" style="text-align:center; padding:8px;">Nessun esercizio in questo giorno. Usa il modulo qui sotto per aggiungerne uno.</div>`;
+      container.innerHTML = `<div class="card-sub" style="text-align:center; padding:8px;">Nessun esercizio in questo giorno. Usa il modulo qui sopra per aggiungerne uno.</div>`;
       return;
     }
     day.exercises.forEach((ex, idx) => {
