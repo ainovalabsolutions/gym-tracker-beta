@@ -2,17 +2,17 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gym Tracker</title>
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Gym Tracker" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json?v=1.4.4" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=1.4.4" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=1.4.4" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <link rel="stylesheet" href="style.css?v=28" />
+  <link rel="stylesheet" href="style.css?v=1.4.4" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -141,17 +141,19 @@
           <label class="form-label">Nome Scheda</label>
           <input type="text" id="newPlanName" class="input-dark" placeholder="Es. Blocco Forza 6 Settimane" />
         </div>
-        <div class="form-row-2">
-          <div class="form-group">
-            <label class="form-label">Durata (Settimane)</label>
-            <input type="number" id="newPlanWeeks" class="input-dark" placeholder="Es. 6" min="1" max="52" />
-          </div>
+        <div>
           <div class="form-group">
             <label class="form-label">Giorni (1–14)</label>
             <input type="number" id="newPlanDaysCount" class="input-dark" placeholder="Es. 3" min="1" max="14" />
           </div>
         </div>
-        <div class="form-group">
+        <details class="adv"><summary>Altre impostazioni (facoltative)</summary>
+
+          <div class="form-group">
+            <label class="form-label">Durata (Settimane)</label>
+            <input type="number" id="newPlanWeeks" class="input-dark" placeholder="Es. 6" min="1" max="52" />
+          </div>
+<div class="form-group">
           <label class="form-label">Obiettivo del Ciclo</label>
           <input type="text" id="newPlanGoal" class="input-dark" placeholder="Obiettivo (opzionale)" />
         </div>
@@ -168,6 +170,8 @@
             <button type="button" class="btn-sm" onclick="playBeep()">Prova</button>
           </div>
         </div>
+        </details>
+        <label id="makeActiveRow" class="card-sub" style="display:none; gap:8px; align-items:center;"><input type="checkbox" id="newPlanMakeActive" /> Imposta come scheda attuale (quella di ora va in archivio)</label>
         <div id="builderDaysContainer" style="display:none; flex-direction:column; gap:8px;"></div>
         <button type="button" id="toggleBuilderDaysBtn" class="btn-sm" onclick="toggleBuilderDays()">Mostra giorni ed esercizi</button>
         <div class="form-row-2">
@@ -210,22 +214,10 @@
         </div>
       </div>
 
-      <div class="card">
-        <div class="section-kicker">Aspetto</div>
-        <div class="card-title">Tema</div>
-        <div class="backup-row">
-          <button type="button" id="themeBtn-night" class="btn-sm" onclick="setTheme('night')">Notte (Default)</button>
-          <button type="button" id="themeBtn-steel" class="btn-sm" onclick="setTheme('steel')">Nero & Verde Acido</button>
-          <button type="button" id="themeBtn-amber" class="btn-sm" onclick="setTheme('amber')">Viola & Giallo</button>
-          <button type="button" id="themeBtn-crimson" class="btn-sm" onclick="setTheme('crimson')">Grigio & Rosso</button>
-          <button type="button" id="themeBtn-day" class="btn-sm" onclick="setTheme('day')">Giorno</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="section-kicker">Timer Recupero</div>
-        <div class="card-title">Suono Bip</div>
-        <div style="display:flex; gap:8px; align-items:center;">
+      <details class="card acc" name="opzioni"><summary>Allenamento</summary>
+<div class="acc-body">
+<label class="form-label">Suono fine recupero</label>
+<div style="display:flex; gap:8px; align-items:center;">
           <select id="optionsTimerSound" class="select-dark" onchange="setTimerSound(this.value)">
             <option value="beep">Beep classico</option>
             <option value="double">Doppio bip</option>
@@ -235,22 +227,18 @@
           </select>
           <button type="button" class="btn-sm" onclick="playBeep()">Prova</button>
         </div>
-        <div class="form-row-2" style="align-items:center; gap:8px; margin-top:8px;">
-          <input type="file" id="customTimerSoundInput" accept="audio/*" style="flex:1; min-width:0;" onchange="handleCustomTimerSoundFile(event)" />
-          <button type="button" class="btn-danger" onclick="clearCustomTimerSound()">Rimuovi</button>
-        </div>
-        <div class="card-sub" id="customTimerSoundLabel" style="margin-top:4px;">Nessun audio personalizzato caricato</div>
-      </div>
-
-      <div class="card">
-        <div class="section-kicker">Barra Rapida</div>
-        <div class="card-title">Ordine Icone</div>
-        <div id="iconOrderList" style="display:flex; flex-direction:column; gap:6px;"></div>
-      </div>
-
-      <div class="card">
-        <div class="section-kicker">Dati & Cloud</div>
-        <div class="card-title">Backup & Google Drive</div>
+<label class="form-label" for="defaultRestInput">Recupero predefinito (secondi)</label>
+<input type="number" min="0" id="defaultRestInput" class="input-dark" onchange="setDefaultRest(this.value)" />
+</div>
+</details>
+<details class="card acc" name="opzioni"><summary>Aspetto</summary>
+<div class="acc-body">
+<div class="backup-row"><button type="button" id="themeBtn-day" class="btn-sm" onclick="setTheme('day')">Chiaro</button><button type="button" id="themeBtn-night" class="btn-sm" onclick="setTheme('night')">Scuro</button><button type="button" id="themeBtn-auto" class="btn-sm" onclick="setTheme('auto')">Automatico</button></div>
+<details class="adv"><summary>Altri colori</summary><div class="backup-row"><button type="button" id="themeBtn-steel" class="btn-sm" onclick="setTheme('steel')">Verde acido</button><button type="button" id="themeBtn-amber" class="btn-sm" onclick="setTheme('amber')">Viola e giallo</button><button type="button" id="themeBtn-crimson" class="btn-sm" onclick="setTheme('crimson')">Grigio e rosso</button></div></details>
+</div>
+</details>
+<details class="card acc" name="opzioni"><summary>I tuoi dati</summary>
+<div class="acc-body">
         <div id="gdriveStatusText" class="card-sub">Collega il tuo account Google per salvare e sincronizzare automaticamente su Drive (cartella privata app).</div>
         <span id="gdriveStatusBadge" class="badge-progress" style="align-self:flex-start;">Solo locale</span>
         <div class="backup-row">
@@ -264,15 +252,35 @@
           <input type="file" id="importFile" accept="*/*" style="display:none" onchange="importBackup(event)" />
         </div>
       </div>
+</details>
 
-      <div class="card">
-        <div class="section-kicker">Supporto</div>
-        <div class="card-title">Contatti</div>
-        <div class="card-sub">
-          <a href="mailto:ainovalabsolutions@gmail.com?subject=Feedback%20Gym%20Tracker" style="color:#38bdf8; text-decoration:none; font-weight:700;">ainovalabsolutions@gmail.com</a>
+      <details class="card acc" name="opzioni"><summary>Barra rapida e audio</summary>
+<div class="acc-body">
+
+<div id="iconOrderList" style="display:flex; flex-direction:column; gap:6px;"></div>
+<details class="adv"><summary>Audio personalizzato</summary>
+<div class="form-row-2" style="align-items:center; gap:8px; margin-top:8px;">
+          <input type="file" id="customTimerSoundInput" accept="audio/*" style="flex:1; min-width:0;" onchange="handleCustomTimerSoundFile(event)" />
+          <button type="button" class="btn-danger" onclick="clearCustomTimerSound()">Rimuovi</button>
         </div>
-        <div class="card-sub">Versione: <span id="appVersionBadge">v1.3.6-test</span></div>
-      </div>
+        <div class="card-sub" id="customTimerSoundLabel" style="margin-top:4px;">Nessun audio personalizzato caricato</div>
+</details>
+
+</div>
+</details>
+<details class="card acc" name="opzioni"><summary>Aiuto e privacy</summary>
+<div class="acc-body">
+<button type="button" class="btn-sm" onclick="reportProblem()">Segnala un problema</button>
+<a class="btn-sm" href="privacy.html" style="text-align:center; text-decoration:none;">Privacy e note legali</a>
+<div class="card-sub">Versione: <span id="appVersionBadge">v1.4.4-test</span></div>
+</div>
+</details>
+<details class="card acc" name="opzioni"><summary>Zona rischio</summary>
+<div class="acc-body">
+<button type="button" class="btn-danger" onclick="resetAllData()">Azzera dati</button>
+</div>
+</details>
+
     </div>
 
     <!-- ==================== VIEW 1B: CALENDARIO ==================== -->
@@ -482,7 +490,7 @@
       </div>
 
       <!-- Clean Exercise Builder Form (only in Edit Mode) -->
-      <div id="exBuilderFormCard" class="card" style="display:none; border-color:#0284c7;">
+      <div id="exBuilderFormCard" class="card" style="display:none; border-color:var(--accent);">
         <div class="card-header-row">
           <div class="section-kicker" id="exBuilderFormTitle">Nuovo Esercizio</div>
           <button type="button" id="exBuilderCancelBtn" class="btn-sm" style="display:none;" onclick="cancelEditExercise()">Annulla modifica</button>
@@ -509,7 +517,7 @@
         </div>
         <div class="form-group">
           <label class="form-label">Nome esercizio</label>
-          <input type="text" id="exFormName" class="input-dark" placeholder="Es. Panca piana bilanciere" />
+          <input type="text" id="exFormName" data-suggest="exFormMuscleSelect" autocomplete="off" class="input-dark" placeholder="Es. Panca piana bilanciere" />
         </div>
         <div class="form-row-2">
           <div class="form-group">
@@ -544,14 +552,14 @@
       <!-- Quick Add Exercise during Workout -->
       <div id="workoutQuickAddWrap" style="margin-top:12px;">
         <button type="button" id="workoutQuickAddToggleBtn" class="btn-sm" style="width:100%; padding:10px 12px; font-size:13px;" onclick="toggleWorkoutQuickAdd()">+ Aggiungi esercizio</button>
-        <div id="workoutQuickAddForm" class="card" style="display:none; margin-top:8px; border-color:#0284c7;">
+        <div id="workoutQuickAddForm" class="card" style="display:none; margin-top:8px; border-color:var(--accent);">
           <div class="card-header-row">
             <div class="section-kicker">Aggiungi Esercizio al Giorno</div>
             <button type="button" class="btn-sm" onclick="toggleWorkoutQuickAdd()">Chiudi</button>
           </div>
           <div class="form-group">
             <label class="form-label">Nome esercizio</label>
-            <input type="text" id="qaExName" class="input-dark" placeholder="Es. Curl manubri alternato" />
+            <input type="text" id="qaExName" data-suggest="qaExMuscle" autocomplete="off" class="input-dark" placeholder="Es. Curl manubri alternato" />
           </div>
           <div class="form-group">
             <label class="form-label">Distretto muscolare (opzionale)</label>
@@ -601,9 +609,9 @@
         </div>
         <textarea id="sessionNotes" class="notes-area" placeholder="Es. Post turno notte, gomito ok, aumentato carico lat..." oninput="saveSessionNote(this.value)"></textarea>
       </div>
+      <button type="button" id="saveWorkoutBtn" class="btn-primary" style="margin-top:14px;" onclick="saveWorkoutSession()">Salva allenamento</button>
     </div>
 
-  </div>
 
   <!-- ==================== VIEW 3: ALLENAMENTO LIBERO ==================== -->
     <div id="freeWorkoutView" class="view-section" style="padding-bottom: 110px;">
@@ -630,9 +638,8 @@
     </div>
 
     <div class="form-group">
-      <label class="form-label" for="freeExerciseSelect">Esercizio (ultimo log automatico)</label>
-      <select id="freeExerciseSelect" class="select-dark" onchange="onFreeExerciseSelect(this.value)"></select>
-      <input type="text" id="freeExerciseNameInput" class="input-dark" style="margin-top:6px;" placeholder="Oppure scrivi nome esercizio..." oninput="onFreeExerciseNameTyped(this.value)" onchange="loadLastLogIntoCurrentFreeExercise(this.value)" />
+      <label class="form-label" for="freeExerciseNameInput">Esercizio</label>
+      <input type="text" id="freeExerciseNameInput" autocomplete="off" data-suggest="freeMuscleSelect" class="input-dark" style="margin-top:6px;" placeholder="Cerca o scrivi un esercizio..." oninput="onFreeExerciseNameTyped(this.value)" onchange="loadLastLogIntoCurrentFreeExercise(this.value)" />
     </div>
 
     <div class="card-header-row" style="margin-bottom:6px;">
@@ -651,6 +658,7 @@
     </div>
   </div>
 </div>
+  </div>
     
   <!-- Bottom Navigation Bar (icone) -->
   <nav id="bottomNavBar" class="bottom-nav-bar" aria-label="Navigazione principale">
@@ -669,13 +677,13 @@
     </div>
   </div>
 
-  <script src="./js/storage.js"></script>
-  <script src="./js/charts.js"></script>
-  <script src="./js/backup.js"></script>
-  <script src="./js/calendar.js"></script>
-  <script src="./js/timer.js"></script>
-  <script src="./js/free-workout.js"></script>
-  <script src="app.js?v=28"></script>
-  <script src="drive-sync.js?v=28"></script>
+  <script src="./js/storage.js?v=1.4.4"></script>
+  <script src="./js/charts.js?v=1.4.4"></script>
+  <script src="./js/backup.js?v=1.4.4"></script>
+  <script src="./js/calendar.js?v=1.4.4"></script>
+  <script src="./js/timer.js?v=1.4.4"></script>
+  <script src="./js/free-workout.js?v=1.4.4"></script>
+  <script src="app.js?v=1.4.4"></script>
+  <script src="drive-sync.js?v=1.4.4"></script>
 </body>
 </html>

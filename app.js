@@ -101,35 +101,8 @@ function setSessionDateForCurrent(prog, day, isoDate, showMsg) {
   if (showMsg) showToast(`Data seduta: ${formatIsoDateFull(iso)}`);
 }
 
-function changeSessionDate(val) {
-  const prog = getViewingProgram();
-  if (!prog || isReadOnlyMode()) return;
-  const day = getCurrentDay(prog);
-  if (!day) return;
-  setSessionDateForCurrent(prog, day, val, true);
-}
 
-function setSessionDateToToday() {
-  const prog = getViewingProgram();
-  if (!prog || isReadOnlyMode()) return;
-  const day = getCurrentDay(prog);
-  if (!day) return;
-  const iso = todayIso();
-  const inp = document.getElementById("sessionDateInput");
-  if (inp) inp.value = iso;
-  setSessionDateForCurrent(prog, day, iso, true);
-}
 
-function saveSessionToCalendar() {
-  const prog = getViewingProgram();
-  if (!prog || isReadOnlyMode()) return;
-  const day = getCurrentDay(prog);
-  if (!day) return;
-  const inp = document.getElementById("sessionDateInput");
-  const iso = (inp && inp.value) ? inp.value : todayIso();
-  setSessionDateForCurrent(prog, day, iso, false);
-  showToast(`Data seduta salvata (${formatIsoDateFull(iso)})`);
-}
 
 function openProgramWorkout(progId) {
   viewingProgramId = progId;
@@ -217,18 +190,19 @@ const ICON_META = {
   },
   calendar: {
     icon: `<img src="icons/calendar.png" alt="Calendario" class="dock-img" />`,
-    label: "Calendario",
+    label: "Agenda",
     action: "openGoalCalendarView()"
   },
   options: {
     icon: `<img src="icons/options.png" alt="Opzioni" class="dock-img" />`,
-    label: "Opzioni",
+    label: "Altro",
     action: "openOptionsView()"
   }
 };
 
 function getHiddenIcons() {
   ensureStateExtensions();
+  if (!state.dockV3) { state.hiddenIcons = ["free", "new_plan", "workout"]; state.dockV3 = true; saveState(); }
   if (!Array.isArray(state.hiddenIcons)) state.hiddenIcons = [];
   return state.hiddenIcons.filter(k => ICON_META[k] && k !== "options");
 }
@@ -264,7 +238,7 @@ function renderIconOrderManager() {
     const isOptions = (k === "options");
     return `
       <div class="order-row" style="${isHidden ? 'opacity:0.55;' : ''}">
-        <span>${m.icon} <strong>${m.label}</strong>${isHidden ? ' <span style="font-size:11px; color:#94a3b8;">(nascosta)</span>' : ''}</span>
+        <span>${m.icon} <strong>${m.label}</strong>${isHidden ? ' <span style="font-size:11px; color:var(--muted);">(nascosta)</span>' : ''}</span>
         <div style="display:flex; gap:4px; align-items:center;">
           ${!isOptions ? `<button type="button" class="btn-sm" onclick="toggleIconVisibility('${k}')">${isHidden ? 'Mostra' : 'Nascondi'}</button>` : ''}
           <button type="button" class="btn-sm" ${idx === 0 ? "disabled" : ""} onclick="moveIconOrder(${idx}, -1)">↑</button>
@@ -334,14 +308,7 @@ function openOptionsView() {
   renderIconOrderManager();
 }
 
-function scrollToPlansSection() {
-  const el = document.getElementById("allPlansList");
-  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-}
 
-function openNewPlanFromDock() {
-  openPlansView(true);
-}
 
 function backToDashboard() {
   editMode = false;
@@ -350,44 +317,6 @@ function backToDashboard() {
 }
 
 /* ==================== DASHBOARD LOGIC ==================== */
-function computeGoalSummary() {
-  ensureStateExtensions();
-  const g = state.goal || {};
-  const title = (g.title || "").trim();
-  const targetDate = (g.targetDate || "").trim();
-  let daysText = "--";
-  let pct = 0;
-
-  if (targetDate) {
-    const now = new Date();
-    const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const parts = targetDate.split("-");
-    if (parts.length === 3) {
-      const goalD = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
-      const diffDays = Math.ceil((goalD - todayMidnight) / (1000 * 60 * 60 * 24));
-      daysText = diffDays >= 0 ? `${diffDays} gg` : "Scaduto";
-    }
-  }
-
-  const startVal = parseFloat(String(g.startValue || "").replace(",", "."));
-  const targetVal = parseFloat(String(g.targetValue || "").replace(",", "."));
-  const latestW = getLatestWeightEntry();
-  const currVal = latestW ? latestW.weight : parseFloat(String(state.profile.weight || "").replace(",", "."));
-
-  if (!isNaN(startVal) && !isNaN(targetVal) && !isNaN(currVal) && targetVal !== startVal) {
-    pct = Math.max(0, Math.min(100, Math.round(((currVal - startVal) / (targetVal - startVal)) * 100)));
-  } else if (title && targetDate) {
-    pct = 35;
-  }
-
-  return {
-    hasGoal: Boolean(title || targetDate),
-    title: title || "Nessun obiettivo impostato",
-    meta: targetDate ? `Data target: ${formatIsoDateFull(targetDate)}` : "Vai su Imposta / Calendario per definire il traguardo",
-    daysText,
-    pct
-  };
-}
 
 function formatIsoDateFull(isoDate) {
   if (!isoDate || typeof isoDate !== "string") return "";
@@ -441,7 +370,7 @@ function renderDashboard() {
       <div class="section-kicker">Scheda Attuale</div>
       <div class="card-title">Nessuna scheda attiva</div>
       <button type="button" class="btn-sm" style="width:100%;" onclick="openFreeWorkoutModal()">Allenamento libero</button>
-      <div class="card-sub">Crea una nuova scheda, carica un JSON o riattiva una scheda archiviata.</div>
+      <button type="button" class="btn-primary" onclick="openPlansView(true)">Crea la tua prima scheda</button>
     `;
   }
 
@@ -674,7 +603,7 @@ function renderWeightHistoryPage() {
     row.className = "weight-log-row";
     row.innerHTML = `
       <span><strong>${escapeHtml(formatIsoDateFull(entry.date))}</strong></span>
-      <span style="color:#38bdf8; font-weight:800;">${escapeHtml(String(entry.weight))} kg</span>
+      <span style="color:var(--accent-text); font-weight:800;">${escapeHtml(String(entry.weight))} kg</span>
       <button type="button" class="btn-danger" style="padding:4px 8px; font-size:11px;" onclick="deleteWeightEntry('${entry.id}')">✕</button>
     `;
     listEl.appendChild(row);
@@ -746,6 +675,7 @@ function renderWorkoutView() {
   const qaWrap = document.getElementById("workoutQuickAddWrap");
   if (qaWrap) qaWrap.style.display = (!editMode && !readOnly) ? "block" : "none";
 
+  document.getElementById("saveWorkoutBtn").style.display = (!editMode && !readOnly && prog.id === state.activeProgramId) ? "block" : "none";
   renderDayTabs(prog);
   renderEditDayPanel(prog, readOnly);
   renderExercises(prog, readOnly);
@@ -906,7 +836,7 @@ function saveExFromForm() {
   const sets = (!isNaN(rawSets) && rawSets > 0) ? rawSets : 3;
   const repsTarget = (document.getElementById("exFormReps")?.value || "").trim();
   const restStr = (document.getElementById("exFormRest")?.value || "").trim();
-  const rawRest = restStr === "" ? 0 : parseInt(restStr, 10);
+  const rawRest = restStr === "" ? getDefaultRest() : parseInt(restStr, 10);
   const restSec = isNaN(rawRest) ? 0 : Math.max(0, rawRest);
   const note = (document.getElementById("exFormNote")?.value || "").trim();
 
@@ -944,6 +874,23 @@ function saveExFromForm() {
   updateProgressBadge(prog);
 }
 
+// Blocchi: un esercizio singolo oppure gli esercizi contigui di una stessa superserie
+function getExerciseBlocks(list) {
+  const blocks = [];
+  list.forEach(ex => {
+    const last = blocks[blocks.length - 1];
+    if (last && ex.groupTag && last[0].groupTag === ex.groupTag) last.push(ex);
+    else blocks.push([ex]);
+  });
+  return blocks;
+}
+
+function cleanupSupersets(day) {
+  getExerciseBlocks(day.exercises).forEach(b => {
+    if (b.length === 1 && b[0].groupTag) { b[0].groupTag = ""; b[0].method = ""; }
+  });
+}
+
 function moveExercise(exId, delta) {
   const prog = getViewingProgram();
   const day = getCurrentDay(prog);
@@ -951,9 +898,17 @@ function moveExercise(exId, delta) {
   const idx = day.exercises.findIndex(e => e.id === exId);
   const next = idx + delta;
   if (idx === -1 || next < 0 || next >= day.exercises.length) return;
-  const tmp = day.exercises[idx];
-  day.exercises[idx] = day.exercises[next];
-  day.exercises[next] = tmp;
+  const tag = day.exercises[idx].groupTag;
+  if (tag && day.exercises[next].groupTag === tag) {
+    [day.exercises[idx], day.exercises[next]] = [day.exercises[next], day.exercises[idx]];
+  } else {
+    const blocks = getExerciseBlocks(day.exercises);
+    const b = blocks.findIndex(x => x.some(e => e.id === exId));
+    const t = b + delta;
+    if (t < 0 || t >= blocks.length) return;
+    [blocks[b], blocks[t]] = [blocks[t], blocks[b]];
+    day.exercises = blocks.flat();
+  }
   saveState();
   renderExercises(prog, false);
 }
@@ -973,6 +928,8 @@ function linkSupersetWithNext(exId) {
     while (used.has("SS" + num)) num++;
     tag = "SS" + num;
   }
+  const oldTags = [cur.groupTag, nxt.groupTag].filter(Boolean);
+  day.exercises.forEach(e => { if (oldTags.includes(e.groupTag)) e.groupTag = tag; });
   cur.groupTag = tag;
   cur.method = "Superserie";
   nxt.groupTag = tag;
@@ -998,6 +955,7 @@ function unlinkSuperset(exId) {
       remaining[0].method = "";
     }
   }
+  cleanupSupersets(day);
   saveState();
   renderExercises(prog, false);
   showToast("Superserie scollegata");
@@ -1086,6 +1044,7 @@ function renderExercises(prog, readOnly) {
       : "";
 
     const card = document.createElement("div");
+    card.id = "ex-" + ex.id;
     card.className = "ex-card" + (allDone ? " completed" : "") + (inSS ? " ss-group-card" : "");
 
     let setsHtml = `
@@ -1098,12 +1057,12 @@ function renderExercises(prog, readOnly) {
     `;
     for (let i = 0; i < ex.sets; i++) {
       const s = setsData[i];
-      const prevS = prevSetsData && prevSetsData[i] ? prevSetsData[i] : null;
+      const prevS = prevSetsData?.[i]?.weight || prevSetsData?.[i]?.reps ? prevSetsData[i] : findLastExerciseLog(ex.name, ex.muscle)?.sets[i];
       const wPlaceholder = prevS && prevS.weight ? prevS.weight : "kg";
       const rPlaceholder = prevS && prevS.reps ? prevS.reps : (ex.repsTarget || "rep");
       const disabledAttr = readOnly ? "disabled" : "";
       setsHtml += `
-        <div class="set-row ${s.done ? "done" : ""}">
+        <div class="set-row ${s.done ? "done" : ""}" id="set-${ex.id}-${i}">
           <div class="set-label">S${i + 1}</div>
           <div class="input-wrap">
             <input type="text" inputmode="decimal" ${disabledAttr} placeholder="${escapeHtml(wPlaceholder)}" value="${escapeHtml(s.weight)}"
@@ -1134,8 +1093,8 @@ function renderExercises(prog, readOnly) {
           <span class="ex-meta-pill">${ex.sets}x${escapeHtml(ex.repsTarget || "-")} • Rec ${ex.restSec === 0 ? "0s (No rec)" : (ex.restSec + "s")}</span>
           ${copyPrevBtnHtml}
         </div>
-        <div class="ex-name">${escapeHtml(effectiveName)}${inSS ? ` <span class="method-pill">SS ${escapeHtml(ex.groupTag)}</span>` : ""}${curVariant ? ` <span class="ex-variant-pill">Variante</span>` : ""}</div>
-        <div class="ex-orig-sub">Originale scheda: <strong>${escapeHtml(ex.name)}</strong>${prevVariant ? ` • Ultima volta: <span style="color:#fbbf24;">${escapeHtml(prevVariant)}</span>` : ""}</div>
+        <div class="ex-name">${escapeHtml(effectiveName)}${inSS ? ` <span class="method-pill">${escapeHtml(ex.groupTag)}</span>` : ""}${curVariant ? ` <span class="ex-variant-pill">Variante</span>` : ""}</div>
+        <div class="ex-orig-sub">Originale scheda: <strong>${escapeHtml(ex.name)}</strong>${prevVariant ? ` • Ultima volta: <span style="color:var(--warn-text);">${escapeHtml(prevVariant)}</span>` : ""}</div>
         ${variantControlHtml}
         ${ex.note ? `<div class="ex-note">${escapeHtml(ex.note)}</div>` : ""}
       </div>
@@ -1173,6 +1132,12 @@ function toggleSetDone(exId, setIdx, restSec) {
   if (!setObj) return;
 
   if (!setObj.done && !hasValidSetMetrics(setObj)) {
+    // campi vuoti: la spunta conferma i valori dell'ultima volta
+    const prev = prog.currentWeek > 1 ? getExerciseLog(prog, prog.currentWeek - 1, day.id, ex.id, ex.sets)[setIdx] : null;
+    const src = prev?.weight || prev?.reps ? prev : findLastExerciseLog(ex.name, ex.muscle)?.sets[setIdx];
+    if (src) { setObj.weight = src.weight || ""; setObj.reps = src.reps || ""; }
+  }
+  if (!setObj.done && !hasValidSetMetrics(setObj)) {
     showToast("Inserisci kg o ripetizioni prima di spuntare");
     return;
   }
@@ -1185,7 +1150,32 @@ function toggleSetDone(exId, setIdx, restSec) {
   saveState();
   renderExercises(prog, false);
   updateProgressBadge(prog);
-  if (setObj.done) startTimerWithSeconds(restSec || 90);
+  if (!setObj.done) return;
+
+  const blocks = getExerciseBlocks(day.exercises);
+  const b = blocks.findIndex(x => x.some(e => e.id === exId));
+  const block = blocks[b];
+  const pending = (e, i) => i < e.sets && !getExerciseLog(prog, prog.currentWeek, day.id, e.id, e.sets)[i].done;
+  const pos = block.findIndex(e => e.id === exId);
+  const inRound = block.slice(pos + 1).concat(block.slice(0, pos)).find(e => pending(e, setIdx));
+  // prima serie da fare: giro per giro nel blocco, poi i blocchi successivi
+  const firstPending = list => {
+    for (let i = 0; i < Math.max(...list.map(e => e.sets)); i++) {
+      const e = list.find(x => pending(x, i));
+      if (e) return [e, i];
+    }
+    return null;
+  };
+  const next = inRound ? [inRound, setIdx]
+    : blocks.slice(b).concat(blocks.slice(0, b)).map(firstPending).find(Boolean);
+  if (next) scrollToRow(`set-${next[0].id}-${next[1]}`);
+  if (inRound) {
+    showToast(`Senza recupero: ora ${inRound.name}`);
+    return;
+  }
+  // nelle superserie vale il recupero dell'ultimo esercizio del gruppo; 0 = nessun timer
+  const rest = block.length > 1 ? block[block.length - 1].restSec : restSec;
+  if (rest !== 0) startTimerWithSeconds(rest || 90);
 }
 
 function updateProgressBadge(prog) {
@@ -1321,27 +1311,14 @@ function deleteDay(dayId) {
   showToast(`Giorno "${target.name}" eliminato`);
 }
 
-function updateExerciseMeta(exId, field, value) {
-  const prog = getViewingProgram();
-  const day = getCurrentDay(prog);
-  const ex = day.exercises.find(e => e.id === exId);
-  if (ex) { ex[field] = value; saveState(); renderWorkoutView(); }
-}
 
-function addExerciseToCurrentDay() {
-  const prog = getViewingProgram();
-  const day = getCurrentDay(prog);
-  day.exercises.push({ id: "ex_" + Date.now(), muscle: "Distretto", name: "Nuovo Esercizio", sets: 3, repsTarget: "10-12", restSec: 75, rir: "1-2", note: "" });
-  saveState();
-  renderWorkoutView();
-  showToast("Esercizio aggiunto");
-}
 
 function deleteExercise(exId) {
   if (!confirm("Eliminare questo esercizio dalla scheda?")) return;
   const prog = getViewingProgram();
   const day = getCurrentDay(prog);
   day.exercises = day.exercises.filter(e => e.id !== exId);
+  cleanupSupersets(day);
   saveState();
   renderWorkoutView();
   showToast("Esercizio rimosso");
@@ -1435,8 +1412,8 @@ function saveWorkoutQuickAddExercise() {
   const sets = (!isNaN(rawSets) && rawSets > 0) ? Math.min(15, rawSets) : 3;
   const repsTarget = (document.getElementById("qaExReps")?.value || "").trim();
   const restStr = (document.getElementById("qaExRest")?.value || "").trim();
-  const rawRest = restStr === "" ? 90 : parseInt(restStr, 10);
-  const restSec = isNaN(rawRest) ? 90 : Math.max(0, rawRest);
+  const rawRest = restStr === "" ? getDefaultRest() : parseInt(restStr, 10);
+  const restSec = isNaN(rawRest) ? getDefaultRest() : Math.max(0, rawRest);
   const note = (document.getElementById("qaExNote")?.value || "").trim();
 
   day.exercises.push({
@@ -1457,7 +1434,7 @@ function saveWorkoutQuickAddExercise() {
   if (document.getElementById("qaExMuscle")) document.getElementById("qaExMuscle").value = "";
   if (document.getElementById("qaExSets")) document.getElementById("qaExSets").value = "3";
   if (document.getElementById("qaExReps")) document.getElementById("qaExReps").value = "";
-  if (document.getElementById("qaExRest")) document.getElementById("qaExRest").value = "90";
+  if (document.getElementById("qaExRest")) document.getElementById("qaExRest").value = String(getDefaultRest());
   if (document.getElementById("qaExNote")) document.getElementById("qaExNote").value = "";
   toggleWorkoutQuickAdd();
   renderWorkoutView();
@@ -1471,7 +1448,8 @@ let draftAvatar = "";
 function getCurrentTheme() { ensureStateExtensions(); return state.theme || "night"; }
 
 function applyTheme(themeName) {
-  const norm = (themeName === "google") ? "day" : themeName;
+  const auto = themeName === "auto";
+  const norm = auto ? (matchMedia("(prefers-color-scheme: light)").matches ? "day" : "night") : (themeName === "google" ? "day" : themeName);
   const valid = ["night", "steel", "amber", "crimson", "day"].includes(norm) ? norm : "night";
   document.body.classList.remove("theme-steel", "theme-amber", "theme-crimson", "theme-day");
   if (valid === "steel") document.body.classList.add("theme-steel");
@@ -1483,15 +1461,15 @@ function applyTheme(themeName) {
     const colorMap = { night: "#0f172a", steel: "#0b0e11", amber: "#140f1e", crimson: "#26292e", day: "#f8f9fa" };
     metaTheme.setAttribute("content", colorMap[valid] || "#0f172a");
   }
-  ["night", "steel", "amber", "crimson", "day"].forEach(t => {
+  ["auto", "night", "steel", "amber", "crimson", "day"].forEach(t => {
     const btn = document.getElementById("themeBtn-" + t);
-    if (btn) btn.classList.toggle("active", t === valid);
+    if (btn) btn.classList.toggle("active", t === (auto ? "auto" : valid));
   });
 }
 
 function setTheme(themeName) {
   ensureStateExtensions();
-  state.theme = ["night", "steel", "amber", "crimson", "day"].includes(themeName) ? themeName : "night";
+  state.theme = ["auto", "night", "steel", "amber", "crimson", "day"].includes(themeName) ? themeName : "night";
   saveState();
   applyTheme(state.theme);
   showToast("Tema aggiornato");
@@ -1572,7 +1550,7 @@ const MUSCLE_GROUPS = [
 ];
 
 const TRAINING_METHODS = [
-  { value: "", label: "Metodo: Standard" },
+  { value: "", label: "Nessun metodo" },
   { value: "Superserie", label: "Superserie" },
   { value: "Dropset", label: "Dropset" },
   { value: "Rest-Pause", label: "Rest-Pause" },
@@ -1608,39 +1586,6 @@ function buildMethodOptionsHtml(selectedVal) {
   }).join("");
 }
 
-function applyPlanTemplateToBuilder(tpl) {
-  if (tpl === "clone_current") {
-    const cur = getActiveProgram() || state.programs[0];
-    if (cur && Array.isArray(cur.days) && cur.days.length > 0) {
-      draftProgramBuilder.days = cur.days.map((d, dIdx) => ({
-        id: "bday_" + Date.now() + "_" + dIdx,
-        name: d.name || `Giorno ${dIdx + 1}`,
-        exercises: (d.exercises || []).map((ex, eIdx) => ({
-          id: "bex_" + Date.now() + "_" + dIdx + "_" + eIdx,
-          muscle: ex.muscle || "",
-          name: ex.name || "",
-          sets: ex.sets || "",
-          repsTarget: ex.repsTarget || "",
-          restSec: ex.restSec === 0 ? 0 : (ex.restSec || ""),
-          rir: ex.rir || "",
-          method: ex.method || "",
-          groupTag: ex.groupTag || "",
-          note: ex.note || ""
-        }))
-      }));
-      renderProgramBuilder();
-      return;
-    }
-  }
-  const count = tpl === "empty_3" ? 3 : (tpl === "empty_2" ? 2 : 1);
-  const labels = ["A", "B", "C", "D", "E"];
-  draftProgramBuilder.days = Array.from({ length: count }, (_, idx) => ({
-    id: "bday_" + Date.now() + "_" + idx,
-    name: `Giorno ${labels[idx] || (idx + 1)}`,
-    exercises: []
-  }));
-  renderProgramBuilder();
-}
 
 function addBuilderDay() {
   const idx = draftProgramBuilder.days.length;
@@ -1741,7 +1686,7 @@ function renderProgramBuilder() {
             <select class="select-dark" onchange="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'muscle', this.value)">
               ${buildMuscleOptionsHtml(ex.muscle)}
             </select>
-            <input type="text" class="input-dark" placeholder="Nome esercizio" value="${escapeHtml(ex.name || "")}" oninput="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'name', this.value)" />
+            <input type="text" class="input-dark" placeholder="Nome esercizio" autocomplete="off" data-suggest="" data-muscle="${escapeHtml(ex.muscle || "")}" onchange="fillBuilderExercise(${dIdx}, ${eIdx}, this.value)" value="${escapeHtml(ex.name || "")}" oninput="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'name', this.value)" />
           </div>
           <div class="form-row-2">
             <input type="number" class="input-dark" placeholder="Serie" min="1" max="15" value="${escapeHtml(String(ex.sets || ""))}" oninput="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'sets', this.value)" />
@@ -1756,7 +1701,7 @@ function renderProgramBuilder() {
             <select class="select-dark" onchange="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'method', this.value)">
               ${buildMethodOptionsHtml(ex.method)}
             </select>
-            <input type="text" class="input-dark" placeholder="Sigla/Gruppo (es. SS1)" value="${escapeHtml(ex.groupTag || "")}" oninput="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'groupTag', this.value)" />
+            <input type="text" class="input-dark" placeholder="Gruppo (SS1)" value="${escapeHtml(ex.groupTag || "")}" oninput="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'groupTag', this.value)" />
           </div>
           <input type="text" class="input-dark" placeholder="Note esercizio (opzionale)" value="${escapeHtml(ex.note || "")}" oninput="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'note', this.value)" />
         </div>
@@ -1896,49 +1841,7 @@ function buildDaySlotLabel(index, doubleSplit) {
   return `Giorno ${dayNum} — ${slot}`;
 }
 
-function applyBuilderDaysCount(val) {
-  const n = parseInt(val, 10);
-  if (isNaN(n) || n < 1 || n > 14) return;
-  const doubleSplit = Boolean(document.getElementById("newPlanDoubleSplit")?.checked);
-  const currentDays = draftProgramBuilder.days || [];
-  const nextDays = [];
-  for (let i = 0; i < n; i++) {
-    const existing = currentDays[i];
-    nextDays.push({
-      id: existing?.id || ("bday_" + Date.now() + "_" + i),
-      name: existing?.name || buildDaySlotLabel(i, doubleSplit),
-      exercises: existing?.exercises ? [...existing.exercises] : []
-    });
-  }
-  draftProgramBuilder.days = nextDays;
-  renderProgramBuilder();
-}
 
-function applyBuilderDoubleSplit(enabled) {
-  const days = draftProgramBuilder.days || [];
-  if (!enabled) {
-    renderProgramBuilder();
-    return;
-  }
-  const sel = document.getElementById("newPlanDaysCount");
-  const currentCount = days.length;
-  if (currentCount === 1) {
-    days.push({
-      id: "bday_" + Date.now() + "_1",
-      name: "Giorno 1 — Sera",
-      exercises: []
-    });
-    days[0].name = "Giorno 1 — Mattina";
-    if (sel) sel.value = "2";
-  } else {
-    days.forEach((d, idx) => {
-      if (!d.name || /^Giorno \d+$/.test(d.name.trim())) {
-        d.name = buildDaySlotLabel(idx, true);
-      }
-    });
-  }
-  renderProgramBuilder();
-}
 
 function createAndOpenProgram() {
   const name = (document.getElementById("newPlanName")?.value || "").trim() || "Nuova Scheda";
@@ -1978,8 +1881,29 @@ function createAndOpenProgram() {
     variantNames: {}
   };
 
+  const built = draftProgramBuilder.days || [];
+  if (built.some(d => (d.exercises || []).some(e => String(e.name || "").trim()))) {
+    newProg.days = built.map((d, i) => ({
+      id: days[i]?.id || "day_" + Date.now() + "_" + i,
+      name: d.name || `Giorno ${i + 1}`,
+      subtitle: "",
+      exercises: (d.exercises || []).filter(e => String(e.name || "").trim()).map(e => ({
+        ...e,
+        sets: Math.min(15, parseInt(e.sets, 10) || 3),
+        restSec: e.restSec === "" || isNaN(parseInt(e.restSec, 10)) ? getDefaultRest() : Math.max(0, parseInt(e.restSec, 10))
+      }))
+    }));
+    // se i giorni richiesti sono più di quelli compilati, aggiunge i mancanti vuoti
+    newProg.days.push(...days.slice(newProg.days.length));
+    newProg.currentDayId = newProg.days[0].id;
+    draftProgramBuilder.days = [];
+    document.getElementById("builderDaysContainer").innerHTML = "";
+  }
+
+  const makeActive = !getActiveProgram() || document.getElementById("newPlanMakeActive")?.checked;
   state.programs.unshift(newProg);
   saveState();
+  if (makeActive) reactivateProgram(newProgId);
 
   const nEl = document.getElementById("newPlanName");
   const wEl = document.getElementById("newPlanWeeks");
@@ -1989,6 +1913,8 @@ function createAndOpenProgram() {
   if (wEl) wEl.value = "";
   if (dEl) dEl.value = "";
   if (gEl) gEl.value = "";
+  const mEl = document.getElementById("newPlanMakeActive");
+  if (mEl) mEl.checked = false;
 
   toggleNewPlanForm();
   renderDashboard();
@@ -2020,85 +1946,6 @@ function toggleNewPlanForm() {
   if (btn) btn.textContent = isOpen ? "+ Nuova" : "Chiudi";
 }
 
-function createNewProgram(forceActive) {
-  const name = (document.getElementById("newPlanName")?.value || "").trim() || "Nuova Scheda";
-  const rawWeeks = parseInt(document.getElementById("newPlanWeeks")?.value, 10);
-  const durationWeeks = Math.max(1, Math.min(52, isNaN(rawWeeks) ? 6 : rawWeeks));
-  const goal = (document.getElementById("newPlanGoal")?.value || "").trim();
-  const chkEl = document.getElementById("newPlanSetActive");
-  const wantActive = (typeof forceActive === "boolean") ? forceActive : (chkEl ? chkEl.checked : true);
-  const selectedSound = document.getElementById("newPlanTimerSound")?.value;
-  if (selectedSound) {
-    const valid = ["beep", "double", "bell", "custom", "silent"];
-    state.timerSound = valid.includes(selectedSound) ? selectedSound : "beep";
-  }
-
-  const currentActive = getActiveProgram();
-  if (wantActive && currentActive && currentActive.name && !confirm(`Impostare "${name}" come scheda attuale (la precedente passerà in archivio)?`)) {
-    return;
-  }
-
-  const days = (draftProgramBuilder.days || []).map((d, dIdx) => ({
-    id: "day_" + Date.now() + "_" + dIdx,
-    name: (d.name || "").trim() || `Giorno ${dIdx + 1}`,
-    subtitle: "",
-    exercises: (d.exercises || [])
-      .filter(ex => (ex.name || "").trim() || (ex.muscle || "").trim())
-      .map((ex, eIdx) => {
-        const parsedSets = parseInt(ex.sets, 10);
-        const rawRest = ex.restSec === "" || ex.restSec === undefined || ex.restSec === null ? 0 : parseInt(ex.restSec, 10);
-        return {
-          id: "ex_" + Date.now() + "_" + dIdx + "_" + eIdx,
-          muscle: (ex.muscle || "").trim(),
-          name: (ex.name || "").trim() || "Esercizio",
-          sets: (!isNaN(parsedSets) && parsedSets > 0) ? parsedSets : 3,
-          repsTarget: (ex.repsTarget || "").trim(),
-          restSec: isNaN(rawRest) ? 0 : Math.max(0, rawRest),
-          rir: (ex.rir || "").trim(),
-          method: (ex.method || "").trim(),
-          groupTag: (ex.groupTag || "").trim(),
-          note: (ex.note || "").trim()
-        };
-      })
-  }));
-
-  if (wantActive && currentActive) {
-    currentActive.status = "archived";
-    if (!currentActive.endDate) currentActive.endDate = todayFormatted();
-  }
-
-  const newProgId = "prog_" + Date.now();
-  const newProg = {
-    id: newProgId,
-    name,
-    goal,
-    durationWeeks,
-    startDate: todayFormatted(),
-    endDate: null,
-    status: wantActive ? "active" : "saved",
-    currentWeek: 1,
-    currentDayId: days[0]?.id || "day_a",
-    days,
-    logs: {},
-    notes: {},
-    sessionDatesMap: {},
-    variantNames: {}
-  };
-
-  state.programs.unshift(newProg);
-  if (wantActive || !state.activeProgramId) {
-    state.activeProgramId = newProgId;
-  }
-  saveState();
-
-  document.getElementById("newPlanName").value = "";
-  document.getElementById("newPlanWeeks").value = "";
-  document.getElementById("newPlanGoal").value = "";
-  draftProgramBuilder = { days: [{ id: "bday_" + Date.now(), name: "Giorno A", exercises: [] }] };
-  toggleNewPlanForm();
-  renderDashboard();
-  showToast(wantActive ? "Nuova scheda attivata" : "Scheda salvata nella lista");
-}
 
 function archiveActiveProgram(progId) {
   const prog = state.programs.find(p => p.id === progId);
@@ -2120,6 +1967,161 @@ function reactivateProgram(progId) {
 function deleteArchivedProgram(progId) {
   if (!confirm("Vuoi eliminare definitivamente questa scheda dall'archivio?")) return;
   state.programs = state.programs.filter(p => p.id !== progId);
-  if (state.activeProgramId === progId) state.activeProgramId = state.programs[0]?.id || null;
+  if (state.activeProgramId === progId) state.activeProgramId = null;
   saveState(); renderDashboard(); showToast("Scheda eliminata");
+}
+// Precompilazione degli esercizi già memorizzati (schede e allenamenti liberi)
+function findExerciseDefaults(name) {
+  const key = String(name || "").trim().toLowerCase();
+  if (!key) return null;
+  const same = e => String(e.name || "").trim().toLowerCase() === key;
+  for (const p of state.programs || []) {
+    for (const d of p.days || []) {
+      const ex = (d.exercises || []).find(same);
+      if (ex) return { muscle: ex.muscle, sets: ex.sets, repsTarget: ex.repsTarget, restSec: ex.restSec };
+    }
+  }
+  const last = findLastExerciseLog(name, "");
+  return last ? { muscle: last.muscle, sets: last.sets.length, repsTarget: last.sets[0]?.reps || "", restSec: "" } : null;
+}
+
+// riempie solo i campi ancora vuoti
+function fillExerciseFields(name, ids) {
+  const found = findExerciseDefaults(name);
+  if (!found) return;
+  Object.entries(ids).forEach(([field, id]) => {
+    const el = document.getElementById(id);
+    const value = found[field];
+    if (el && (!el.value || el.value === el.defaultValue) && value !== "" && value != null) el.value = value;
+  });
+}
+
+function fillBuilderExercise(dayIdx, exIdx, name) {
+  const ex = draftProgramBuilder.days[dayIdx]?.exercises?.[exIdx];
+  const found = findExerciseDefaults(name);
+  if (!ex || !found) return;
+  Object.entries(found).forEach(([field, value]) => {
+    if ((ex[field] === "" || ex[field] == null) && value != null) ex[field] = value;
+  });
+  renderProgramBuilder();
+}
+
+function refreshExerciseCatalog() {
+  const row = document.getElementById("makeActiveRow");
+  if (row) row.style.display = getActiveProgram() ? "flex" : "none";
+}
+
+document.addEventListener("focusin", refreshExerciseCatalog);
+document.addEventListener("click", () => setTimeout(refreshExerciseCatalog, 0));
+document.addEventListener("change", e => {
+  const forms = {
+    exFormName: { muscle: "exFormMuscleSelect", sets: "exFormSets", repsTarget: "exFormReps", restSec: "exFormRest" },
+    qaExName: { muscle: "qaExMuscle", sets: "qaExSets", repsTarget: "qaExReps", restSec: "qaExRest" }
+  };
+  if (forms[e.target.id]) fillExerciseFields(e.target.value, forms[e.target.id]);
+});
+
+function scrollToRow(id) {
+  setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
+}
+
+// Suggerimenti esercizi: filtrati per gruppo muscolare e per testo digitato
+function showSuggestions(input) {
+  hideSuggestions();
+  const source = document.getElementById(input.dataset.suggest);
+  let muscle = source ? source.value : input.dataset.muscle || "";
+  if (muscle.startsWith("__") || /^altro/i.test(muscle)) muscle = "";
+  const typed = input.value.trim().toLowerCase();
+  const names = getCatalogByMuscle(muscle).filter(n => n.toLowerCase().includes(typed) && n.toLowerCase() !== typed).slice(0, 8);
+  if (!names.length) return;
+  const box = document.createElement("div");
+  box.className = "suggest-box";
+  names.forEach(name => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = name;
+    btn.addEventListener("pointerdown", e => e.preventDefault());
+    btn.addEventListener("click", () => {
+      input.value = name;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+      hideSuggestions();
+      input.blur();
+    });
+    box.appendChild(btn);
+  });
+  input.insertAdjacentElement("afterend", box);
+}
+
+function hideSuggestions() {
+  document.querySelectorAll(".suggest-box").forEach(el => el.remove());
+}
+
+["focusin", "input"].forEach(type => document.addEventListener(type, e => {
+  if (e.isTrusted && e.target.matches?.("input[data-suggest]")) showSuggestions(e.target);
+}));
+document.addEventListener("focusout", e => {
+  if (e.target.matches?.("input[data-suggest]")) hideSuggestions();
+});
+
+// Cancella solo i dati di questa app salvati nel browser (non il backup su Drive)
+function resetAllData() {
+  if (!confirm("Azzerare tutti i dati su questo dispositivo? Schede, storico, peso e profilo verranno cancellati. Il backup su Google Drive non viene toccato. Se vuoi una copia, annulla ed esegui prima Esporta JSON.")) return;
+  ["gym_tracker_dashboard_v3", "gym_tracker_gdrive_meta_v1", "gym_custom_timer_sound_v1"].forEach(k => localStorage.removeItem(k));
+  location.reload();
+}
+
+// Chiude la seduta e prepara il prossimo giorno in programma
+function saveWorkoutSession() {
+  const prog = getViewingProgram();
+  if (!prog || isReadOnlyMode() || prog.id !== state.activeProgramId) return;
+  const day = getCurrentDay(prog);
+  if (!day) return;
+  const done = day.exercises.some(ex => getExerciseLog(prog, prog.currentWeek, day.id, ex.id, ex.sets).some(s => s.done));
+  if (!done) {
+    showToast("Spunta almeno una serie prima di salvare");
+    return;
+  }
+  setSessionDateForCurrent(prog, day, document.getElementById("sessionDateInput")?.value, false);
+
+  const idx = prog.days.findIndex(d => d.id === day.id);
+  let message = "Scheda completata!";
+  if (idx < prog.days.length - 1) {
+    prog.currentDayId = prog.days[idx + 1].id;
+    message = `Salvato. Prossimo: ${prog.days[idx + 1].name}`;
+  } else if (prog.currentWeek < (prog.durationWeeks || 6)) {
+    prog.currentWeek += 1;
+    prog.currentDayId = prog.days[0].id;
+    message = `Salvato. Prossimo: settimana ${prog.currentWeek}, ${prog.days[0].name}`;
+  }
+  saveState();
+  backToDashboard();
+  showToast(message);
+}
+
+function getDefaultRest() {
+  return Number.isFinite(state.defaultRest) ? state.defaultRest : 90;
+}
+
+function setDefaultRest(value) {
+  const n = parseInt(value, 10);
+  state.defaultRest = Number.isNaN(n) ? 90 : Math.max(0, n);
+  saveState();
+  applyDefaultRest();
+}
+
+function applyDefaultRest() {
+  const input = document.getElementById("defaultRestInput");
+  if (input) input.value = getDefaultRest();
+  ["exFormRest", "qaExRest"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.defaultValue = String(getDefaultRest()); el.placeholder = String(getDefaultRest()); }
+  });
+}
+applyDefaultRest();
+matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { if (state.theme === "auto") applyTheme("auto"); });
+
+function reportProblem() {
+  const body = `Cosa è successo:\n\n\nVersione: ${APP_VERSION}\nDispositivo: ${navigator.userAgent}`;
+  location.href = `mailto:ainovalabsolutions@gmail.com?subject=${encodeURIComponent("Problema Gym Tracker")}&body=${encodeURIComponent(body)}`;
 }

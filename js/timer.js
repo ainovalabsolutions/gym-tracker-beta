@@ -187,4 +187,5 @@ function toggleTimer() {
   else { if (timerSeconds === 0) timerSeconds = 90; startTimerWithSeconds(timerSeconds); }
 }
 
-function adjustTimer(delta) { timerSeconds = Math.max(0, timerSeconds + delta); updateTimerUI(); }
+// a timer avviato resta almeno 1s, così il conto alla rovescia termina con l'avviso
+function adjustTimer(delta) { timerSeconds = Math.max(timerRunning ? 1 : 0, timerSeconds + delta); updateTimerUI(); }

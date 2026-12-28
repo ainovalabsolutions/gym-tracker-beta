@@ -164,9 +164,6 @@ function openFreeWorkoutModal() {
 }
 
 // Alias di compatibilità
-function openFreeWorkoutView() {
-  openFreeWorkoutModal();
-}
 
 function onFreeDateChange(val) {
   if (!freeDraft) initFreeDraft();
@@ -194,23 +191,6 @@ function onFreeMuscleChange(val) {
   }
   const ex = freeDraft?.exercises?.[freeCurrentExIndex];
   if (ex && val !== "__new__") ex.muscle = val;
-  populateFreeExerciseDropdown(val === "__new__" ? "" : val, "");
-}
-
-function populateFreeExerciseDropdown(muscleVal, selectedName = "") {
-  const sel = document.getElementById("freeExerciseSelect");
-  if (!sel) return;
-  const list = getCatalogByMuscle(muscleVal);
-  sel.innerHTML =
-    `<option value="">Scegli esercizio memorizzato...</option>` +
-    list.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join("");
-  if (selectedName && list.includes(selectedName)) sel.value = selectedName;
-}
-
-function onFreeExerciseSelect(nameVal) {
-  const inp = document.getElementById("freeExerciseNameInput");
-  if (inp && nameVal) inp.value = nameVal;
-  loadLastLogIntoCurrentFreeExercise(nameVal);
 }
 
 function onFreeExerciseNameTyped(nameVal) {
@@ -276,6 +256,8 @@ function toggleFreeSetDone(idx) {
   renderFreeSetsList();
 
   if (row.done) {
+    const next = ex.sets.findIndex(s => !s.done);
+    if (next !== -1) scrollToRow(`free-set-${next}`);
     const tb = document.getElementById("timerBar");
     if (tb) tb.classList.add("visible");
     const sec = Number(ex.restSec);
@@ -405,7 +387,7 @@ function renderFreeSetsList() {
   if (!wrap || !ex) return;
 
   wrap.innerHTML = ex.sets.map((row, idx) => `
-    <div class="set-row ${row.done ? "done" : ""}">
+    <div class="set-row ${row.done ? "done" : ""}" id="free-set-${idx}">
       <div class="set-label">S${idx + 1}</div>
       <div class="input-wrap">
         <input type="text" inputmode="decimal" placeholder="kg" value="${escapeHtml(row.weight || "")}"
@@ -440,8 +422,6 @@ function renderFreeWorkoutScreen() {
   populateFreeMuscleDropdown(cur.muscle || "");
   const newMuscleInp = document.getElementById("freeNewMuscleInput");
   if (newMuscleInp) { newMuscleInp.value = ""; newMuscleInp.style.display = "none"; }
-
-  populateFreeExerciseDropdown(cur.muscle || "", cur.name || "");
   const nameInp = document.getElementById("freeExerciseNameInput");
   if (nameInp) nameInp.value = cur.name || "";
 

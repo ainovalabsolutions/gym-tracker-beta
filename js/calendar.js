@@ -1,23 +1,6 @@
 // ===== js/calendar.js =====
 // Gestione obiettivo principale, calendario sedute, note giornaliere e spostamenti
 
-function saveMainGoal() {
-  ensureStateExtensions();
-  const title = document.getElementById("goalTitleInput").value.trim();
-  const targetDate = document.getElementById("goalDateInput").value;
-  const targetValue = document.getElementById("goalTargetNumInput").value.trim();
-  const startValue = document.getElementById("goalStartNumInput").value.trim();
-
-  const hadGoal = Boolean(state.goal?.title || state.goal?.targetDate);
-  if (!title && !targetDate && hadGoal && !confirm("Vuoi cancellare l'obiettivo principale attuale?")) {
-    return;
-  }
-
-  state.goal = { title, targetDate, targetValue, startValue };
-  saveState();
-  renderGoalCalendar();
-  showToast(title || targetDate ? "Obiettivo aggiornato" : "Obiettivo rimosso");
-}
 
 function changeCalMonth(delta) {
   calMonth += delta;
@@ -248,10 +231,10 @@ function showCalendarDayDetail(iso, entries) {
   const curDayNote = getCalendarDayNote(iso);
 
   const noteBoxHtml = `
-    <div style="margin-top:10px; padding-top:8px; border-top:1px dashed #334155;">
+    <div style="margin-top:10px; padding-top:8px; border-top:1px dashed var(--line);">
       <label class="form-label" for="calDayNoteInput" style="display:flex; justify-content:space-between; align-items:center;">
         <span>Note del giorno</span>
-        <span id="calDayNoteStatus" style="font-size:11px; color:#38bdf8;">${curDayNote.trim() ? "• Salvata" : ""}</span>
+        <span id="calDayNoteStatus" style="font-size:11px; color:var(--accent-text);">${curDayNote.trim() ? "• Salvata" : ""}</span>
       </label>
       <textarea id="calDayNoteInput" class="notes-area" style="min-height:68px; margin-top:4px;" placeholder="Scrivi una nota per questo giorno..." oninput="saveCalendarDayNote('${iso}', this.value)" onchange="saveCalendarDayNote('${iso}', this.value)">${escapeHtml(curDayNote)}</textarea>
     </div>
@@ -283,7 +266,7 @@ function showCalendarDayDetail(iso, entries) {
       `;
     }
 
-    return `<div style="margin-top:6px; padding-top:6px; border-top:1px solid #1e293b;"><strong>${icon}${escapeHtml(en.program)}</strong>${linesHtml}${noteHtml}${controlsHtml}</div>`;
+    return `<div style="margin-top:6px; padding-top:6px; border-top:1px solid var(--line);"><strong>${icon}${escapeHtml(en.program)}</strong>${linesHtml}${noteHtml}${controlsHtml}</div>`;
   }).join("");
 
   box.innerHTML = `<strong>Dettaglio ${formatIsoDateFull(iso)}</strong>${itemsHtml}${noteBoxHtml}`;

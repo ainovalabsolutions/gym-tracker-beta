@@ -21,7 +21,8 @@ function exportBackup() {
 }
 
 function normalizeImportedData(raw) {
-  if (!raw || typeof raw !== "object") {
+  // senza elenco schede non è un backup (es. il JSON di una scheda condivisa): non sovrascrivere i dati
+  if (!raw || typeof raw !== "object" || !Array.isArray(raw.programs)) {
     throw new Error("Formato JSON non valido.");
   }
   return raw;

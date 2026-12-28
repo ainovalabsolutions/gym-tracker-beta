@@ -9,7 +9,7 @@ function renderLineChart(svgId, points, strokeColor) {
   const plotW = W - padL - padR, plotH = H - padT - padB;
 
   if (!points || points.length === 0) {
-    svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" fill="#94a3b8" font-size="12" text-anchor="middle">Nessun dato registrato</text>`;
+    svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" fill="#94a3b8" font-size="12" text-anchor="middle">Completa un allenamento per iniziare</text>`;
     return;
   }
 
@@ -222,7 +222,7 @@ function renderMultiLineChart(svgId, legendId, daysList, weeksCount, metricKey, 
 
   const allVals = seriesPerDay.flatMap(s => s.pts.filter(p => p.hasData).map(p => p.value));
   if (seriesPerDay.length === 0 || weeksCount < 1 || allVals.length === 0) {
-    svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" fill="#94a3b8" font-size="12" text-anchor="middle">Nessun dato registrato</text>`;
+    svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" fill="#94a3b8" font-size="12" text-anchor="middle">Completa un allenamento per iniziare</text>`;
     if (legend) legend.innerHTML = "";
     return;
   }
