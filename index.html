@@ -8,11 +8,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Gym Tracker" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="manifest" href="manifest.json?v=1.4.5" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=1.4.5" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=1.4.5" />
+  <link rel="manifest" href="manifest.json?v=1.4.6" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=1.4.6" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=1.4.6" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <link rel="stylesheet" href="style.css?v=1.4.5" />
+  <link rel="stylesheet" href="style.css?v=1.4.6" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -272,7 +272,7 @@
 <div class="acc-body">
 <button type="button" class="btn-sm" onclick="reportProblem()">Segnala un problema</button>
 <a class="btn-sm" href="privacy.html" style="text-align:center; text-decoration:none;">Privacy e note legali</a>
-<div class="card-sub">Versione: <span id="appVersionBadge">v1.4.5-test</span></div>
+<div class="card-sub">Versione: <span id="appVersionBadge">v1.4.6-test</span></div>
 </div>
 </details>
 <details class="card acc" name="opzioni"><summary>Zona rischio</summary>
@@ -529,6 +529,10 @@
             <input type="text" id="exFormReps" class="input-dark" placeholder="Es. 8-12" />
           </div>
         </div>
+        <div class="set-options">
+          <div class="pyramid-box" data-sets="exFormSets" data-reps="exFormReps"></div>
+          <div class="restpause-box" id="exFormRestPause"></div>
+        </div>
         <div class="form-group">
           <label class="form-label">Recupero (secondi)</label>
           <div style="display:flex; gap:8px; align-items:center;">
@@ -592,6 +596,10 @@
               <label class="form-label">Rec (s)</label>
               <input type="number" id="qaExRest" class="input-dark" placeholder="90" min="0" step="5" value="90" />
             </div>
+          </div>
+          <div class="set-options">
+            <div class="pyramid-box" data-sets="qaExSets" data-reps="qaExReps"></div>
+            <div class="restpause-box" id="qaExRestPause"></div>
           </div>
           <div class="form-group">
             <label class="form-label">Nota esercizio (opzionale)</label>
@@ -677,13 +685,15 @@
     </div>
   </div>
 
-  <script src="./js/storage.js?v=1.4.5"></script>
-  <script src="./js/charts.js?v=1.4.5"></script>
-  <script src="./js/backup.js?v=1.4.5"></script>
-  <script src="./js/calendar.js?v=1.4.5"></script>
-  <script src="./js/timer.js?v=1.4.5"></script>
-  <script src="./js/free-workout.js?v=1.4.5"></script>
-  <script src="app.js?v=1.4.5"></script>
-  <script src="drive-sync.js?v=1.4.5"></script>
+  <script src="./js/storage.js?v=1.4.6"></script>
+  <script src="./js/charts.js?v=1.4.6"></script>
+  <script src="./js/backup.js?v=1.4.6"></script>
+  <script src="./js/calendar.js?v=1.4.6"></script>
+  <script src="./js/timer.js?v=1.4.6"></script>
+  <script src="./js/pyramid.js?v=1.4.6"></script>
+  <script src="./js/rest-pause.js?v=1.4.6"></script>
+  <script src="./js/free-workout.js?v=1.4.6"></script>
+  <script src="app.js?v=1.4.6"></script>
+  <script src="drive-sync.js?v=1.4.6"></script>
 </body>
 </html>

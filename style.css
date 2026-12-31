@@ -2124,3 +2124,18 @@ body.theme-day .btn-danger, body.theme-crimson .btn-danger { background: #fdecea
 #todayWeightDateInput, #todayWeightValInput { padding-left: 8px; padding-right: 6px; font-size: 13px; }
 .builder-ex-card .select-dark, .builder-ex-card .input-dark { font-size: 13px; padding-left: 8px; padding-right: 4px; }
 body:not(.theme-steel):not(.theme-amber):not(.theme-crimson):not(.theme-day) .set-row.done { background: var(--ok-row); border-color: var(--ok); }
+
+/* Serie piramidali e rest-pause */
+.set-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.pyramid-box.open, .restpause-box.open { width: 100%; }
+.rp-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; padding: 6px 4px 6px 8px; margin-left: 10px; border-left: 3px solid var(--accent); }
+.rp-row.done { border-left-color: var(--ok); }
+.rp-minis { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.rp-minis .input-dark { width: 46px; text-align: center; padding: 8px 4px; }
+.rp-plus { color: var(--muted); font-weight: 700; }
+.rp-total { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--text); white-space: nowrap; }
+.pyramid-box, .restpause-box { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.pyramid-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 8px; width: 100%; }
+.pyramid-step { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; font-size: 12px; font-weight: 700; color: var(--muted); }
+.pyramid-step .input-dark { text-align: center; padding-left: 4px; padding-right: 4px; }
+.ex-meta-pill { white-space: normal; flex-shrink: 1; min-width: 0; overflow-wrap: anywhere; }

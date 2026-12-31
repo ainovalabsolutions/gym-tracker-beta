@@ -1,4 +1,4 @@
-const APP_VERSION = "v1.4.5-test";
+const APP_VERSION = "v1.4.6-test";
 const STORAGE_KEY_V3 = "gym_tracker_dashboard_v3";
 
 const DEFAULT_DAYS = [

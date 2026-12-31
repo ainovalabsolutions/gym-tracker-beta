@@ -121,17 +121,47 @@ function applyTimerSoundUI() {
   if (verEl) verEl.textContent = APP_VERSION;
 }
 
-function playTone(ctx, freq, startOffset, duration, type = "sine", vol = 0.16) {
+let timerAudioCtx = null;
+
+// Un solo contesto audio riutilizzato; va sbloccato durante un tocco, altrimenti su alcuni telefoni resta muto
+function getTimerAudioCtx() {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return null;
+  if (!timerAudioCtx || timerAudioCtx.state === "closed") timerAudioCtx = new AudioCtx();
+  if (timerAudioCtx.state !== "running") timerAudioCtx.resume().catch(() => {});
+  return timerAudioCtx;
+}
+
+// hold = parte della nota a volume pieno prima della dissolvenza
+function playTone(ctx, freq, startOffset, duration, type = "square", vol = 0.8, hold = 0.8) {
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
+  const start = ctx.currentTime + startOffset;
   osc.type = type;
-  osc.frequency.setValueAtTime(freq, ctx.currentTime + startOffset);
-  gain.gain.setValueAtTime(vol, ctx.currentTime + startOffset);
-  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + startOffset + duration);
+  osc.frequency.setValueAtTime(freq, start);
+  gain.gain.setValueAtTime(0.001, start);
+  gain.gain.linearRampToValueAtTime(vol, start + 0.005);
+  gain.gain.setValueAtTime(vol, start + Math.max(0.005, duration * hold));
+  gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
   osc.connect(gain);
   gain.connect(ctx.destination);
-  osc.start(ctx.currentTime + startOffset);
-  osc.stop(ctx.currentTime + startOffset + duration);
+  osc.start(start);
+  osc.stop(start + duration);
+}
+
+// Volume vicino al massimo e frequenze (1-3 kHz) che gli altoparlanti dei telefoni rendono meglio
+function playTimerTones(ctx, mode) {
+  if (mode === "double") {
+    playTone(ctx, 1320, 0, 0.18);
+    playTone(ctx, 1760, 0.26, 0.24);
+  } else if (mode === "bell") {
+    [0, 0.7].forEach(t => {
+      playTone(ctx, 1046.5, t, 1.1, "triangle", 0.55, 0.12);
+      playTone(ctx, 2093, t, 0.8, "sine", 0.35, 0.12);
+    });
+  } else {
+    [0, 0.3, 0.6].forEach(t => playTone(ctx, 1320, t, 0.2));
+  }
 }
 
 function playBeep() {
@@ -144,25 +174,14 @@ function playBeep() {
   }
 
   try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    if (ctx.state === "suspended") ctx.resume();
-
-    if (mode === "double") {
-      playTone(ctx, 880, 0, 0.14, "square", 0.12);
-      playTone(ctx, 1175, 0.20, 0.16, "square", 0.12);
-    } else if (mode === "bell") {
-      playTone(ctx, 1046.5, 0, 0.65, "triangle", 0.22);
-      playTone(ctx, 2093, 0, 0.45, "sine", 0.10);
-    } else {
-      playTone(ctx, 880, 0, 0.25, "sine", 0.16);
-    }
+    const ctx = getTimerAudioCtx();
+    if (ctx) playTimerTones(ctx, mode);
   } catch (e) {}
 }
 
-function startTimerWithSeconds(sec) {
+function startTimerWithSeconds(sec, endMessage = "Recupero terminato!") {
   clearInterval(timerInterval);
+  if (state.timerSound !== "silent") try { getTimerAudioCtx(); } catch (e) {}
   timerSeconds = sec;
   timerRunning = true;
   updateTimerUI();
@@ -176,7 +195,7 @@ function startTimerWithSeconds(sec) {
         updateTimerUI();
         playBeep();
         if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-        showToast("Recupero terminato!");
+        showToast(endMessage);
       }
     }
   }, 1000);

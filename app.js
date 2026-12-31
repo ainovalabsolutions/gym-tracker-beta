@@ -771,6 +771,8 @@ function clearExForm() {
   if (t) t.textContent = "Nuovo Esercizio";
   if (btn) btn.textContent = "Aggiungi esercizio al giorno";
   if (cBtn) cBtn.style.display = "none";
+  syncPyramidBoxes();
+  renderRestPauseBox(document.getElementById("exFormRestPause"), null);
 }
 
 function cancelEditExercise() {
@@ -811,7 +813,9 @@ function startEditExercise(exId) {
   if (r) r.value = ex.repsTarget || "";
   if (rest) rest.value = ex.restSec === 0 ? "0" : (ex.restSec ? String(ex.restSec) : "");
   if (note) note.value = ex.note || "";
-  const t = document.getElementById("exBuilderFormTitle");
+  syncPyramidBoxes();
+  renderRestPauseBox(document.getElementById("exFormRestPause"), getRestPause(ex));
+  const t= document.getElementById("exBuilderFormTitle");
   const btn = document.getElementById("exBuilderSubmitBtn");
   const cBtn = document.getElementById("exBuilderCancelBtn");
   if (t) t.textContent = "Modifica Esercizio";
@@ -839,6 +843,7 @@ function saveExFromForm() {
   const rawRest = restStr === "" ? getDefaultRest() : parseInt(restStr, 10);
   const restSec = isNaN(rawRest) ? 0 : Math.max(0, rawRest);
   const note = (document.getElementById("exFormNote")?.value || "").trim();
+  const restPause = readRestPauseBox(document.getElementById("exFormRestPause"));
 
   if (editingExId) {
     const ex = day.exercises.find(e => e.id === editingExId);
@@ -849,6 +854,8 @@ function saveExFromForm() {
       ex.repsTarget = repsTarget;
       ex.restSec = restSec;
       ex.note = note;
+      ex.restPause = restPause;
+      if (ex.method === "Rest-Pause") ex.method = "";
     }
     showToast("Esercizio aggiornato");
   } else {
@@ -863,6 +870,7 @@ function saveExFromForm() {
       rir: "",
       method: "",
       groupTag: "",
+      restPause,
       note
     });
     showToast("Esercizio aggiunto al giorno");
@@ -994,7 +1002,7 @@ function renderExercises(prog, readOnly) {
               ${inSS ? `<span class="method-pill">${escapeHtml(ex.groupTag)}</span>` : ""}
             </div>
             <div class="ex-name" style="margin-top:2px;">${idx + 1}. ${escapeHtml(ex.name)}</div>
-            <div class="card-sub">${ex.sets}x${escapeHtml(ex.repsTarget || "-")} • Rec ${restTxt}${ex.note ? " • " + escapeHtml(ex.note) : ""}</div>
+            <div class="card-sub">${ex.sets}x${escapeHtml(ex.repsTarget || "-")} • Rec ${restTxt}${getRestPause(ex) ? " • " + getRestPauseLabel(ex) : ""}${ex.note ? " • " + escapeHtml(ex.note) : ""}</div>
           </div>
           <div style="display:flex; gap:4px; flex-shrink:0;">
             <button type="button" class="btn-sm" ${idx === 0 ? "disabled style='opacity:0.4;'" : ""} onclick="moveExercise('${ex.id}', -1)">↑</button>
@@ -1059,7 +1067,10 @@ function renderExercises(prog, readOnly) {
       const s = setsData[i];
       const prevS = prevSetsData?.[i]?.weight || prevSetsData?.[i]?.reps ? prevSetsData[i] : findLastExerciseLog(ex.name, ex.muscle)?.sets[i];
       const wPlaceholder = prevS && prevS.weight ? prevS.weight : "kg";
-      const rPlaceholder = prevS && prevS.reps ? prevS.reps : (ex.repsTarget || "rep");
+      const setTarget = getSetRepsTarget(ex.repsTarget, i, ex.sets);
+      const rPlaceholder = prevS && prevS.reps ? prevS.reps : (setTarget || "rep");
+      // nelle piramidali l'obiettivo della serie resta visibile accanto al campo
+      const rUnit = parsePyramid(ex.repsTarget, ex.sets) ? `/ ${setTarget}` : "rep";
       const disabledAttr = readOnly ? "disabled" : "";
       setsHtml += `
         <div class="set-row ${s.done ? "done" : ""}" id="set-${ex.id}-${i}">
@@ -1072,10 +1083,11 @@ function renderExercises(prog, readOnly) {
           <div class="input-wrap">
             <input type="number" inputmode="numeric" ${disabledAttr} placeholder="${escapeHtml(rPlaceholder)}" value="${escapeHtml(s.reps)}"
               oninput="updateSetField('${ex.id}', ${i}, 'reps', this.value)" />
-            <span class="input-unit">rep</span>
+            <span class="input-unit">${escapeHtml(rUnit)}</span>
           </div>
           <button class="check-btn ${s.done ? "checked" : ""}" ${disabledAttr} onclick="toggleSetDone('${ex.id}', ${i}, ${ex.restSec})">✓</button>
         </div>
+        ${buildRestPauseRow(ex, i, s, prevS, readOnly)}
       `;
     }
 
@@ -1091,6 +1103,7 @@ function renderExercises(prog, readOnly) {
         <div class="ex-tag-row">
           <span class="ex-muscle">${escapeHtml(ex.muscle || "")}</span>
           <span class="ex-meta-pill">${ex.sets}x${escapeHtml(ex.repsTarget || "-")} • Rec ${ex.restSec === 0 ? "0s (No rec)" : (ex.restSec + "s")}</span>
+          ${getRestPause(ex) ? `<span class="ex-meta-pill">${getRestPauseLabel(ex)}</span>` : ""}
           ${copyPrevBtnHtml}
         </div>
         <div class="ex-name">${escapeHtml(effectiveName)}${inSS ? ` <span class="method-pill">${escapeHtml(ex.groupTag)}</span>` : ""}${curVariant ? ` <span class="ex-variant-pill">Variante</span>` : ""}</div>
@@ -1119,6 +1132,7 @@ function updateSetField(exId, setIdx, field, value) {
   if (!sets[setIdx]) return;
   sets[setIdx][field] = value;
   saveState();
+  if (field === "reps") updateRestPauseTotal(exId, setIdx, sets[setIdx]);
 }
 
 function toggleSetDone(exId, setIdx, restSec) {
@@ -1135,7 +1149,11 @@ function toggleSetDone(exId, setIdx, restSec) {
     // campi vuoti: la spunta conferma i valori dell'ultima volta
     const prev = prog.currentWeek > 1 ? getExerciseLog(prog, prog.currentWeek - 1, day.id, ex.id, ex.sets)[setIdx] : null;
     const src = prev?.weight || prev?.reps ? prev : findLastExerciseLog(ex.name, ex.muscle)?.sets[setIdx];
-    if (src) { setObj.weight = src.weight || ""; setObj.reps = src.reps || ""; }
+    if (src) {
+      setObj.weight = src.weight || "";
+      setObj.reps = src.reps || "";
+      if (isRestPauseSet(ex, setIdx) && !getFilledMinis(setObj).length && Array.isArray(src.mini)) setObj.mini = [...src.mini];
+    }
   }
   if (!setObj.done && !hasValidSetMetrics(setObj)) {
     showToast("Inserisci kg o ripetizioni prima di spuntare");
@@ -1220,6 +1238,7 @@ function copyPreviousWeekForExercise(exId) {
     return {
       weight: src.weight || "",
       reps: src.reps || "",
+      ...(isRestPauseSet(ex, i) && Array.isArray(src.mini) ? { mini: [...src.mini] } : {}),
       done: false
     };
   });
@@ -1415,6 +1434,7 @@ function saveWorkoutQuickAddExercise() {
   const rawRest = restStr === "" ? getDefaultRest() : parseInt(restStr, 10);
   const restSec = isNaN(rawRest) ? getDefaultRest() : Math.max(0, rawRest);
   const note = (document.getElementById("qaExNote")?.value || "").trim();
+  const restPause = readRestPauseBox(document.getElementById("qaExRestPause"));
 
   day.exercises.push({
     id: "ex_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
@@ -1426,6 +1446,7 @@ function saveWorkoutQuickAddExercise() {
     rir: "",
     method: "",
     groupTag: "",
+    restPause,
     note
   });
 
@@ -1436,6 +1457,8 @@ function saveWorkoutQuickAddExercise() {
   if (document.getElementById("qaExReps")) document.getElementById("qaExReps").value = "";
   if (document.getElementById("qaExRest")) document.getElementById("qaExRest").value = String(getDefaultRest());
   if (document.getElementById("qaExNote")) document.getElementById("qaExNote").value = "";
+  syncPyramidBoxes();
+  renderRestPauseBox(document.getElementById("qaExRestPause"), null);
   toggleWorkoutQuickAdd();
   renderWorkoutView();
   showToast("Esercizio aggiunto alla seduta!");
@@ -1524,6 +1547,8 @@ if (verEl) verEl.textContent = APP_VERSION;
 
 applyTheme(getCurrentTheme());
 applyTimerSoundUI();
+syncPyramidBoxes();
+document.querySelectorAll(".restpause-box").forEach(box => renderRestPauseBox(box, null));
 renderDashboard();
 renderIconDock();
 updateTimerUI();
@@ -1553,7 +1578,6 @@ const TRAINING_METHODS = [
   { value: "", label: "Nessun metodo" },
   { value: "Superserie", label: "Superserie" },
   { value: "Dropset", label: "Dropset" },
-  { value: "Rest-Pause", label: "Rest-Pause" },
   { value: "Cluster", label: "Cluster" },
   { value: "Myo-Reps", label: "Myo-Reps" },
   { value: "EMOM / Circuito", label: "EMOM / Circuito" }
@@ -1689,9 +1713,13 @@ function renderProgramBuilder() {
             <input type="text" class="input-dark" placeholder="Nome esercizio" autocomplete="off" data-suggest="" data-muscle="${escapeHtml(ex.muscle || "")}" onchange="fillBuilderExercise(${dIdx}, ${eIdx}, this.value)" value="${escapeHtml(ex.name || "")}" oninput="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'name', this.value)" />
           </div>
           <div class="form-row-2">
-            <input type="number" class="input-dark" placeholder="Serie" min="1" max="15" value="${escapeHtml(String(ex.sets || ""))}" oninput="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'sets', this.value)" />
-            <input type="text" class="input-dark" placeholder="Ripetizioni (es. 8-12)" value="${escapeHtml(ex.repsTarget || "")}" oninput="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'repsTarget', this.value)" />
+            <input type="number" id="bSets_${dIdx}_${eIdx}" class="input-dark" placeholder="Serie" min="1" max="15" value="${escapeHtml(String(ex.sets || ""))}" oninput="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'sets', this.value)" />
+            <input type="text" id="bReps_${dIdx}_${eIdx}" class="input-dark" placeholder="Ripetizioni (es. 8-12)" value="${escapeHtml(ex.repsTarget || "")}" oninput="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'repsTarget', this.value)" />
             <input type="text" class="input-dark" placeholder="RIR" value="${escapeHtml(ex.rir || "")}" oninput="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'rir', this.value)" />
+          </div>
+          <div class="set-options">
+            <div class="pyramid-box" data-sets="bSets_${dIdx}_${eIdx}" data-reps="bReps_${dIdx}_${eIdx}"></div>
+            <div class="restpause-box" data-day="${dIdx}" data-ex="${eIdx}"></div>
           </div>
           <div class="form-row-2" style="align-items:center;">
             <input type="number" class="input-dark" placeholder="Recupero (s)" min="0" step="5" value="${escapeHtml(restVal)}" oninput="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'restSec', this.value)" />
@@ -1718,6 +1746,10 @@ function renderProgramBuilder() {
     `;
     container.appendChild(dayEl);
   });
+  syncPyramidBoxes();
+  container.querySelectorAll(".restpause-box").forEach(box => {
+    renderRestPauseBox(box, draftProgramBuilder.days[box.dataset.day].exercises[box.dataset.ex].restPause);
+  });
 }
 
 function formatProgramShareText(prog) {
@@ -1732,7 +1764,7 @@ function formatProgramShareText(prog) {
       const repsTxt = ex.repsTarget || "-";
       const restTxt = ex.restSec === 0 ? "Rec 0s" : (ex.restSec ? `Rec ${ex.restSec}s` : "");
       const muscleTxt = ex.muscle ? `${ex.muscle} - ` : "";
-      lines.push(`${i + 1}. ${muscleTxt}${ex.name || "Esercizio"}${methodTxt}: ${setsTxt}x${repsTxt}${restTxt ? " • " + restTxt : ""}`);
+      lines.push(`${i + 1}. ${muscleTxt}${ex.name || "Esercizio"}${methodTxt}: ${setsTxt}x${repsTxt}${restTxt ? " • " + restTxt : ""}${getRestPause(ex) ? " • " + getRestPauseLabel(ex) : ""}`);
       if (ex.note) lines.push(`   Nota: ${ex.note}`);
     });
   });
@@ -1994,6 +2026,7 @@ function fillExerciseFields(name, ids) {
     const value = found[field];
     if (el && (!el.value || el.value === el.defaultValue) && value !== "" && value != null) el.value = value;
   });
+  syncPyramidBoxes();
 }
 
 function fillBuilderExercise(dayIdx, exIdx, name) {

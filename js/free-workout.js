@@ -105,7 +105,7 @@ function findLastExerciseLog(exerciseName, muscleName) {
           return {
             muscle: ex.muscle || muscleName || "",
             restSec: 60,
-            sets: rows.map(r => ({ weight: r.weight || "", reps: r.reps || "", done: false }))
+            sets: rows.map(r => ({ weight: r.weight || "", reps: r.reps || "", mini: r.mini, done: false }))
           };
         }
       }

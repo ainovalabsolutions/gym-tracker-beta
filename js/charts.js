@@ -170,7 +170,7 @@ function computeSessionMetrics(prog, week, day, muscleFilter) {
     const sets = dayLogs[ex.id] || [];
     sets.forEach(s => {
       const w = parseFloat(String(s.weight || "").replace(",", "."));
-      const r = parseFloat(String(s.reps || "").replace(",", "."));
+      const r = getSetTotalReps(s); // nel rest-pause contano anche le mini-serie
       if (!isNaN(w) && w > 0) {
         if (w > maxLoad) maxLoad = w;
         sumWeight += w;
