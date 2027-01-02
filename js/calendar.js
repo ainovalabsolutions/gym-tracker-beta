@@ -11,9 +11,13 @@ function changeCalMonth(delta) {
 
 function hasValidSetMetrics(setObj) {
   if (!setObj) return false;
-  const w = parseFloat(String(setObj.weight || "").replace(",", "."));
-  const r = parseFloat(String(setObj.reps || "").replace(",", "."));
-  return (!isNaN(w) && w > 0) || (!isNaN(r) && r > 0);
+  const wTxt = String(setObj.weight || "").trim();
+  const rTxt = String(setObj.reps || "").trim();
+  const w = parseFloat(wTxt.replace(",", "."));
+  const r = parseFloat(rTxt.replace(",", "."));
+  // Testo come "MAX" è un valore valido da registrare, anche se
+  // non entra nei calcoli numerici (volume/intensità lo ignorano).
+  return (!isNaN(w) && w > 0) || (!isNaN(r) && r > 0) || wTxt !== "" || rTxt !== "";
 }
 
 function collectLoggedDatesMap() {
@@ -236,7 +240,7 @@ function showCalendarDayDetail(iso, entries) {
         <span>Note del giorno</span>
         <span id="calDayNoteStatus" style="font-size:11px; color:var(--accent-text);">${curDayNote.trim() ? "• Salvata" : ""}</span>
       </label>
-      <textarea id="calDayNoteInput" class="notes-area" style="min-height:68px; margin-top:4px;" placeholder="Scrivi una nota per questo giorno..." oninput="saveCalendarDayNote('${iso}', this.value)" onchange="saveCalendarDayNote('${iso}', this.value)">${escapeHtml(curDayNote)}</textarea>
+      <textarea autocomplete="off" id="calDayNoteInput" class="notes-area" style="min-height:68px; margin-top:4px;" placeholder="Scrivi una nota per questo giorno..." oninput="saveCalendarDayNote('${iso}', this.value)" onchange="saveCalendarDayNote('${iso}', this.value)">${escapeHtml(curDayNote)}</textarea>
     </div>
   `;
 
@@ -259,7 +263,7 @@ function showCalendarDayDetail(iso, entries) {
       const dateInputId = `calMoveDate_${iso}_${idx}`;
       controlsHtml = `
         <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-top:6px;">
-          <input type="date" id="${dateInputId}" class="input-dark" style="max-width:165px; padding:5px 8px; font-size:12px;" value="${escapeHtml(iso)}" />
+          <input autocomplete="off" type="date" id="${dateInputId}" class="input-dark" style="max-width:165px; padding:5px 8px; font-size:12px;" value="${escapeHtml(iso)}" />
           <button type="button" class="btn-sm" onclick="moveCalendarWorkoutDate('${iso}', '${escapeHtml(en.programId)}', '${escapeHtml(en.sessionKey)}', '${escapeHtml(en.recordKey)}', '${dateInputId}')">Sposta data</button>
           <button type="button" class="btn-danger" style="padding:5px 9px; font-size:11px;" onclick="deleteCalendarWorkoutEntry('${iso}', '${escapeHtml(en.programId)}', '${escapeHtml(en.sessionKey)}', '${escapeHtml(en.recordKey)}')">Elimina seduta</button>
         </div>

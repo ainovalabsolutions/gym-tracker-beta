@@ -390,12 +390,12 @@ function renderFreeSetsList() {
     <div class="set-row ${row.done ? "done" : ""}" id="free-set-${idx}">
       <div class="set-label">S${idx + 1}</div>
       <div class="input-wrap">
-        <input type="text" inputmode="decimal" placeholder="kg" value="${escapeHtml(row.weight || "")}"
+        <input autocomplete="off" type="text" inputmode="decimal" placeholder="kg" value="${escapeHtml(row.weight || "")}"
           oninput="updateFreeSetValue(${idx}, 'weight', this.value)" />
         <span class="input-unit">kg</span>
       </div>
       <div class="input-wrap">
-        <input type="number" inputmode="numeric" placeholder="rep" value="${escapeHtml(row.reps || "")}"
+        <input autocomplete="off" type="text" inputmode="numeric" placeholder="rep" value="${escapeHtml(row.reps || "")}"
           oninput="updateFreeSetValue(${idx}, 'reps', this.value)" />
         <span class="input-unit">rep</span>
       </div>

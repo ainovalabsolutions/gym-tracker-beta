@@ -37,8 +37,8 @@ function renderRestPauseBox(box, value) {
   box.classList.toggle("open", Boolean(rp));
   box.innerHTML = `<button type="button" class="btn-sm${rp ? " active" : ""}" aria-pressed="${Boolean(rp)}">${rp ? "Rest-pause attivo ✕" : "Rest-pause"}</button>` + (!rp ? "" : `
     <div class="form-row-2">
-      <label class="pyramid-step"><span>Mini-serie</span><input type="number" inputmode="numeric" min="1" max="6" class="input-dark" data-rp="minis" value="${rp.minis}" /></label>
-      <label class="pyramid-step"><span>Pausa (s)</span><input type="number" inputmode="numeric" min="5" max="120" step="5" class="input-dark" data-rp="pause" value="${rp.pause}" /></label>
+      <label class="pyramid-step"><span>Mini-serie</span><input autocomplete="off" type="number" inputmode="numeric" min="1" max="6" class="input-dark" data-rp="minis" value="${rp.minis}" /></label>
+      <label class="pyramid-step"><span>Pausa (s)</span><input autocomplete="off" type="number" inputmode="numeric" min="5" max="120" step="5" class="input-dark" data-rp="pause" value="${rp.pause}" /></label>
       <label class="pyramid-step"><span>Su quali serie</span><select class="select-dark" data-rp="on">
         <option value="last"${rp.on === "last" ? " selected" : ""}>Ultima</option>
         <option value="all"${rp.on === "all" ? " selected" : ""}>Tutte</option>
@@ -102,7 +102,7 @@ function buildRestPauseRow(ex, setIdx, setObj, prevSet, readOnly) {
   const count = Math.max(active ? rp.minis : 0, lastFilled);
   const inputs = Array.from({ length: count }, (_, m) => `
     <span class="rp-plus">+</span>
-    <input type="number" inputmode="numeric" class="input-dark" aria-label="Serie ${setIdx + 1}, mini-serie ${m + 1}" ${readOnly ? "disabled" : ""} placeholder="${escapeHtml(prevSet?.mini?.[m] || "rep")}" value="${escapeHtml(logged[m] || "")}" oninput="updateRestPauseMini('${ex.id}', ${setIdx}, ${m}, this.value)" />`).join("");
+    <input autocomplete="off" type="text" inputmode="numeric" class="input-dark" aria-label="Serie ${setIdx + 1}, mini-serie ${m + 1}" ${readOnly ? "disabled" : ""} placeholder="${escapeHtml(prevSet?.mini?.[m] || "rep")}" value="${escapeHtml(logged[m] || "")}" oninput="updateRestPauseMini('${ex.id}', ${setIdx}, ${m}, this.value)" />`).join("");
   return `
     <div class="rp-row${setObj.done ? " done" : ""}">
       ${readOnly ? "" : `<button type="button" class="btn-sm" onclick="startRestPauseTimer(${rp.pause})">Pausa ${rp.pause}s</button>`}

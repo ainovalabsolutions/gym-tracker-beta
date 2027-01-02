@@ -51,7 +51,7 @@ function renderPyramidBox(box, open, values) {
       ${Array.from({ length: count }, (_, i) => `
         <label class="pyramid-step">
           <span>S${i + 1}</span>
-          <input type="text" inputmode="numeric" class="input-dark" placeholder="rep" aria-label="Ripetizioni serie ${i + 1}" value="${escapeHtml(steps.length ? steps[Math.min(i, steps.length - 1)] : "")}" />
+          <input autocomplete="off" type="text" inputmode="numeric" class="input-dark" placeholder="rep" aria-label="Ripetizioni serie ${i + 1}" value="${escapeHtml(steps.length ? steps[Math.min(i, steps.length - 1)] : "")}" />
         </label>`).join("")}
     </div>
     <div class="card-sub">Ripetizioni di ogni serie. Per aggiungere o togliere serie cambia il numero in "Serie".</div>`;

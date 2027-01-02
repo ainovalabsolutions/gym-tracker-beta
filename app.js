@@ -433,8 +433,8 @@ function renderCustomProfileFieldsEdit(fields) {
     row.className = "custom-edit-item";
     row.dataset.index = String(idx);
     row.innerHTML = `
-      <input type="text" class="input-dark custom-lbl-input" placeholder="Nome (es. Altezza)" value="${escapeHtml(f.label || "")}" />
-      <input type="text" class="input-dark custom-val-input" placeholder="Valore (es. 178 cm)" value="${escapeHtml(f.value || "")}" />
+      <input autocomplete="off" type="text" class="input-dark custom-lbl-input" placeholder="Nome (es. Altezza)" value="${escapeHtml(f.label || "")}" />
+      <input autocomplete="off" type="text" class="input-dark custom-val-input" placeholder="Valore (es. 178 cm)" value="${escapeHtml(f.value || "")}" />
       <button type="button" class="btn-danger" onclick="removeCustomProfileFieldRow(this)">✕</button>
     `;
     list.appendChild(row);
@@ -446,8 +446,8 @@ function addCustomProfileFieldRow() {
   const row = document.createElement("div");
   row.className = "custom-edit-item";
   row.innerHTML = `
-    <input type="text" class="input-dark custom-lbl-input" placeholder="Nome (es. Altra disciplina)" value="" />
-    <input type="text" class="input-dark custom-val-input" placeholder="Valore (es. Corsa)" value="" />
+    <input autocomplete="off" type="text" class="input-dark custom-lbl-input" placeholder="Nome (es. Altra disciplina)" value="" />
+    <input autocomplete="off" type="text" class="input-dark custom-val-input" placeholder="Valore (es. Corsa)" value="" />
     <button type="button" class="btn-danger" onclick="removeCustomProfileFieldRow(this)">✕</button>
   `;
   list.appendChild(row);
@@ -689,6 +689,7 @@ function renderDayTabs(prog) {
   prog.days.forEach(day => {
     const btn = document.createElement("button");
     btn.className = "day-tab" + (day.id === prog.currentDayId ? " active" : "");
+    btn.dataset.dayId = day.id;
     btn.textContent = day.name;
     btn.onclick = () => {
       prog.currentDayId = day.id;
@@ -722,7 +723,7 @@ function renderEditDayPanel(prog, readOnly) {
     const row = document.createElement("div");
     row.className = "day-edit-row";
     row.innerHTML = `
-      <input type="text" class="input-dark" value="${escapeHtml(day.name)}" onchange="renameDay('${day.id}', this.value)" />
+      <input autocomplete="off" type="text" class="input-dark" value="${escapeHtml(day.name)}" onchange="renameDay('${day.id}', this.value)" />
       ${prog.days.length > 1 ? `<button class="btn-danger" onclick="deleteDay('${day.id}')">Elimina</button>` : ""}
     `;
     list.appendChild(row);
@@ -1076,12 +1077,12 @@ function renderExercises(prog, readOnly) {
         <div class="set-row ${s.done ? "done" : ""}" id="set-${ex.id}-${i}">
           <div class="set-label">S${i + 1}</div>
           <div class="input-wrap">
-            <input type="text" inputmode="decimal" ${disabledAttr} placeholder="${escapeHtml(wPlaceholder)}" value="${escapeHtml(s.weight)}"
+            <input autocomplete="off" type="text" inputmode="decimal" ${disabledAttr} placeholder="${escapeHtml(wPlaceholder)}" value="${escapeHtml(s.weight)}"
               oninput="updateSetField('${ex.id}', ${i}, 'weight', this.value)" />
             <span class="input-unit">kg</span>
           </div>
           <div class="input-wrap">
-            <input type="number" inputmode="numeric" ${disabledAttr} placeholder="${escapeHtml(rPlaceholder)}" value="${escapeHtml(s.reps)}"
+            <input autocomplete="off" type="text" inputmode="numeric" ${disabledAttr} placeholder="${escapeHtml(rPlaceholder)}" value="${escapeHtml(s.reps)}"
               oninput="updateSetField('${ex.id}', ${i}, 'reps', this.value)" />
             <span class="input-unit">${escapeHtml(rUnit)}</span>
           </div>
@@ -1093,7 +1094,7 @@ function renderExercises(prog, readOnly) {
 
     const variantControlHtml = !readOnly ? `
       <div class="ex-variant-row">
-        <input type="text" class="ex-inline-name-input" placeholder="Variante seduta (es. manubri, presa inversa)" value="${escapeHtml(curVariant)}" onchange="saveSessionExerciseVariant('${ex.id}', this.value)" />
+        <input autocomplete="off" type="text" class="ex-inline-name-input" placeholder="Variante seduta (es. manubri, presa inversa)" value="${escapeHtml(curVariant)}" onchange="saveSessionExerciseVariant('${ex.id}', this.value)" />
         ${curVariant ? `<button type="button" class="btn-sm" onclick="clearSessionExerciseVariant('${ex.id}')">Originale</button>` : ""}
       </div>
     ` : "";
@@ -1115,7 +1116,7 @@ function renderExercises(prog, readOnly) {
       <div class="ex-session-note-wrap">
         <label class="ex-session-note-label">Nota esercizio${curExNote.trim() ? " • Salvata" : ""}</label>
         ${prevExNote ? `<div class="ex-prev-note-hint">Sett. prec.: ${escapeHtml(prevExNote)}</div>` : ""}
-        <textarea class="ex-session-note-input" placeholder="Sensazioni, presa, fermo, fastidi su questo esercizio..." ${readOnly ? "disabled" : ""} oninput="saveSessionExerciseNote('${ex.id}', this.value)" onchange="saveSessionExerciseNote('${ex.id}', this.value)">${escapeHtml(curExNote)}</textarea>
+        <textarea autocomplete="off" class="ex-session-note-input" placeholder="Sensazioni, presa, fermo, fastidi su questo esercizio..." ${readOnly ? "disabled" : ""} oninput="saveSessionExerciseNote('${ex.id}', this.value)" onchange="saveSessionExerciseNote('${ex.id}', this.value)">${escapeHtml(curExNote)}</textarea>
       </div>
     `;
     container.appendChild(card);
@@ -1279,7 +1280,15 @@ function renameDay(dayId, newName) {
   if (!trimmed) return;
   const prog = getViewingProgram();
   const day = prog.days.find(d => d.id === dayId);
-  if (day) { day.name = trimmed; saveState(); renderDayTabs(prog); }
+  if (day) {
+    day.name = trimmed;
+    saveState();
+    // Aggiorna l'etichetta sul posto, senza ricostruire le linguette:
+    // ricostruirle sul blur del campo nome farebbe perdere il primo
+    // click sulla linguetta di un altro giorno.
+    const tab = document.querySelector(`.day-tab[data-day-id="${dayId}"]`);
+    if (tab) tab.textContent = trimmed;
+  }
 }
 
 function addNewDay() {
@@ -1713,32 +1722,32 @@ function renderProgramBuilder() {
             <input type="text" class="input-dark" placeholder="Nome esercizio" autocomplete="off" data-suggest="" data-muscle="${escapeHtml(ex.muscle || "")}" onchange="fillBuilderExercise(${dIdx}, ${eIdx}, this.value)" value="${escapeHtml(ex.name || "")}" oninput="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'name', this.value)" />
           </div>
           <div class="form-row-2">
-            <input type="number" id="bSets_${dIdx}_${eIdx}" class="input-dark" placeholder="Serie" min="1" max="15" value="${escapeHtml(String(ex.sets || ""))}" oninput="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'sets', this.value)" />
-            <input type="text" id="bReps_${dIdx}_${eIdx}" class="input-dark" placeholder="Ripetizioni (es. 8-12)" value="${escapeHtml(ex.repsTarget || "")}" oninput="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'repsTarget', this.value)" />
-            <input type="text" class="input-dark" placeholder="RIR" value="${escapeHtml(ex.rir || "")}" oninput="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'rir', this.value)" />
+            <input autocomplete="off" type="number" id="bSets_${dIdx}_${eIdx}" class="input-dark" placeholder="Serie" min="1" max="15" value="${escapeHtml(String(ex.sets || ""))}" oninput="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'sets', this.value)" />
+            <input autocomplete="off" type="text" id="bReps_${dIdx}_${eIdx}" class="input-dark" placeholder="Ripetizioni (es. 8-12)" value="${escapeHtml(ex.repsTarget || "")}" oninput="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'repsTarget', this.value)" />
+            <input autocomplete="off" type="text" class="input-dark" placeholder="RIR" value="${escapeHtml(ex.rir || "")}" oninput="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'rir', this.value)" />
           </div>
           <div class="set-options">
             <div class="pyramid-box" data-sets="bSets_${dIdx}_${eIdx}" data-reps="bReps_${dIdx}_${eIdx}"></div>
             <div class="restpause-box" data-day="${dIdx}" data-ex="${eIdx}"></div>
           </div>
           <div class="form-row-2" style="align-items:center;">
-            <input type="number" class="input-dark" placeholder="Recupero (s)" min="0" step="5" value="${escapeHtml(restVal)}" oninput="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'restSec', this.value)" />
+            <input autocomplete="off" type="number" class="input-dark" placeholder="Recupero (s)" min="0" step="5" value="${escapeHtml(restVal)}" oninput="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'restSec', this.value)" />
             <button type="button" class="btn-sm" onclick="zeroBuilderRest(${dIdx}, ${eIdx})">Rec 0s</button>
           </div>
           <div class="form-row-2">
             <select class="select-dark" onchange="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'method', this.value)">
               ${buildMethodOptionsHtml(ex.method)}
             </select>
-            <input type="text" class="input-dark" placeholder="Gruppo (SS1)" value="${escapeHtml(ex.groupTag || "")}" oninput="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'groupTag', this.value)" />
+            <input autocomplete="off" type="text" class="input-dark" placeholder="Gruppo (SS1)" value="${escapeHtml(ex.groupTag || "")}" oninput="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'groupTag', this.value)" />
           </div>
-          <input type="text" class="input-dark" placeholder="Note esercizio (opzionale)" value="${escapeHtml(ex.note || "")}" oninput="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'note', this.value)" />
+          <input autocomplete="off" type="text" class="input-dark" placeholder="Note esercizio (opzionale)" value="${escapeHtml(ex.note || "")}" oninput="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'note', this.value)" />
         </div>
       `;
     }).join("");
 
     dayEl.innerHTML = `
       <div class="day-edit-row">
-        <input type="text" class="input-dark" placeholder="Nome giorno" value="${escapeHtml(day.name || "")}" oninput="updateBuilderDayName(${dIdx}, this.value)" />
+        <input autocomplete="off" type="text" class="input-dark" placeholder="Nome giorno" value="${escapeHtml(day.name || "")}" oninput="updateBuilderDayName(${dIdx}, this.value)" />
         ${draftProgramBuilder.days.length > 1 ? `<button type="button" class="btn-danger" onclick="removeBuilderDay(${dIdx})">Elimina</button>` : ""}
       </div>
       ${exHtml}
