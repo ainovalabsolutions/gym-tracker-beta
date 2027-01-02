@@ -240,7 +240,7 @@ function showCalendarDayDetail(iso, entries) {
         <span>Note del giorno</span>
         <span id="calDayNoteStatus" style="font-size:11px; color:var(--accent-text);">${curDayNote.trim() ? "• Salvata" : ""}</span>
       </label>
-      <textarea autocomplete="off" id="calDayNoteInput" class="notes-area" style="min-height:68px; margin-top:4px;" placeholder="Scrivi una nota per questo giorno..." oninput="saveCalendarDayNote('${iso}', this.value)" onchange="saveCalendarDayNote('${iso}', this.value)">${escapeHtml(curDayNote)}</textarea>
+      <textarea autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" id="calDayNoteInput" class="notes-area" style="min-height:68px; margin-top:4px;" placeholder="Scrivi una nota per questo giorno..." oninput="saveCalendarDayNote('${iso}', this.value)" onchange="saveCalendarDayNote('${iso}', this.value)">${escapeHtml(curDayNote)}</textarea>
     </div>
   `;
 
@@ -263,7 +263,7 @@ function showCalendarDayDetail(iso, entries) {
       const dateInputId = `calMoveDate_${iso}_${idx}`;
       controlsHtml = `
         <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-top:6px;">
-          <input autocomplete="off" type="date" id="${dateInputId}" class="input-dark" style="max-width:165px; padding:5px 8px; font-size:12px;" value="${escapeHtml(iso)}" />
+          <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="date" id="${dateInputId}" class="input-dark" style="max-width:165px; padding:5px 8px; font-size:12px;" value="${escapeHtml(iso)}" />
           <button type="button" class="btn-sm" onclick="moveCalendarWorkoutDate('${iso}', '${escapeHtml(en.programId)}', '${escapeHtml(en.sessionKey)}', '${escapeHtml(en.recordKey)}', '${dateInputId}')">Sposta data</button>
           <button type="button" class="btn-danger" style="padding:5px 9px; font-size:11px;" onclick="deleteCalendarWorkoutEntry('${iso}', '${escapeHtml(en.programId)}', '${escapeHtml(en.sessionKey)}', '${escapeHtml(en.recordKey)}')">Elimina seduta</button>
         </div>

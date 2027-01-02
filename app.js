@@ -1,3 +1,33 @@
+/* Chrome Android: autocomplete="off" viene spesso ignorato e compare la
+   striscia autofill (chiave/carta/posizione) sopra la tastiera.
+   "new-password" + nome non semantico + attributi ignore la sopprimono.
+   Applicato anche ai campi creati dinamicamente via MutationObserver. */
+let gtFieldCounter = 0;
+function gtDisableAutofill(el) {
+  if (!el || el.dataset.gtNoAutofill) return;
+  const type = (el.getAttribute("type") || "text").toLowerCase();
+  if (["checkbox", "radio", "file", "hidden", "button", "submit"].includes(type)) return;
+  el.dataset.gtNoAutofill = "1";
+  if (el.tagName === "INPUT") el.setAttribute("autocomplete", "new-password");
+  else el.setAttribute("autocomplete", "off");
+  el.setAttribute("data-lpignore", "true");
+  el.setAttribute("data-1p-ignore", "true");
+  el.setAttribute("data-form-type", "other");
+  if (!el.getAttribute("name")) {
+    gtFieldCounter += 1;
+    el.setAttribute("name", "gt-f" + gtFieldCounter + "-" + Math.random().toString(36).slice(2, 8));
+  }
+}
+function gtDisableAutofillIn(root) {
+  if (root.nodeType !== 1) return;
+  if (root.matches && root.matches("input, textarea")) gtDisableAutofill(root);
+  if (root.querySelectorAll) root.querySelectorAll("input, textarea").forEach(gtDisableAutofill);
+}
+gtDisableAutofillIn(document.documentElement);
+new MutationObserver(mutations => {
+  mutations.forEach(m => m.addedNodes.forEach(gtDisableAutofillIn));
+}).observe(document.documentElement, { childList: true, subtree: true });
+
 let state = loadState();
 let activeView = "dashboard";
 let viewingProgramId = null;
@@ -433,8 +463,8 @@ function renderCustomProfileFieldsEdit(fields) {
     row.className = "custom-edit-item";
     row.dataset.index = String(idx);
     row.innerHTML = `
-      <input autocomplete="off" type="text" class="input-dark custom-lbl-input" placeholder="Nome (es. Altezza)" value="${escapeHtml(f.label || "")}" />
-      <input autocomplete="off" type="text" class="input-dark custom-val-input" placeholder="Valore (es. 178 cm)" value="${escapeHtml(f.value || "")}" />
+      <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="text" class="input-dark custom-lbl-input" placeholder="Nome (es. Altezza)" value="${escapeHtml(f.label || "")}" />
+      <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="text" class="input-dark custom-val-input" placeholder="Valore (es. 178 cm)" value="${escapeHtml(f.value || "")}" />
       <button type="button" class="btn-danger" onclick="removeCustomProfileFieldRow(this)">✕</button>
     `;
     list.appendChild(row);
@@ -446,8 +476,8 @@ function addCustomProfileFieldRow() {
   const row = document.createElement("div");
   row.className = "custom-edit-item";
   row.innerHTML = `
-    <input autocomplete="off" type="text" class="input-dark custom-lbl-input" placeholder="Nome (es. Altra disciplina)" value="" />
-    <input autocomplete="off" type="text" class="input-dark custom-val-input" placeholder="Valore (es. Corsa)" value="" />
+    <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="text" class="input-dark custom-lbl-input" placeholder="Nome (es. Altra disciplina)" value="" />
+    <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="text" class="input-dark custom-val-input" placeholder="Valore (es. Corsa)" value="" />
     <button type="button" class="btn-danger" onclick="removeCustomProfileFieldRow(this)">✕</button>
   `;
   list.appendChild(row);
@@ -723,7 +753,7 @@ function renderEditDayPanel(prog, readOnly) {
     const row = document.createElement("div");
     row.className = "day-edit-row";
     row.innerHTML = `
-      <input autocomplete="off" type="text" class="input-dark" value="${escapeHtml(day.name)}" onchange="renameDay('${day.id}', this.value)" />
+      <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="text" class="input-dark" value="${escapeHtml(day.name)}" onchange="renameDay('${day.id}', this.value)" />
       ${prog.days.length > 1 ? `<button class="btn-danger" onclick="deleteDay('${day.id}')">Elimina</button>` : ""}
     `;
     list.appendChild(row);
@@ -1077,12 +1107,12 @@ function renderExercises(prog, readOnly) {
         <div class="set-row ${s.done ? "done" : ""}" id="set-${ex.id}-${i}">
           <div class="set-label">S${i + 1}</div>
           <div class="input-wrap">
-            <input autocomplete="off" type="text" inputmode="decimal" ${disabledAttr} placeholder="${escapeHtml(wPlaceholder)}" value="${escapeHtml(s.weight)}"
+            <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="text" inputmode="decimal" ${disabledAttr} placeholder="${escapeHtml(wPlaceholder)}" value="${escapeHtml(s.weight)}"
               oninput="updateSetField('${ex.id}', ${i}, 'weight', this.value)" />
             <span class="input-unit">kg</span>
           </div>
           <div class="input-wrap">
-            <input autocomplete="off" type="text" inputmode="numeric" ${disabledAttr} placeholder="${escapeHtml(rPlaceholder)}" value="${escapeHtml(s.reps)}"
+            <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="text" inputmode="numeric" ${disabledAttr} placeholder="${escapeHtml(rPlaceholder)}" value="${escapeHtml(s.reps)}"
               oninput="updateSetField('${ex.id}', ${i}, 'reps', this.value)" />
             <span class="input-unit">${escapeHtml(rUnit)}</span>
           </div>
@@ -1094,7 +1124,7 @@ function renderExercises(prog, readOnly) {
 
     const variantControlHtml = !readOnly ? `
       <div class="ex-variant-row">
-        <input autocomplete="off" type="text" class="ex-inline-name-input" placeholder="Variante seduta (es. manubri, presa inversa)" value="${escapeHtml(curVariant)}" onchange="saveSessionExerciseVariant('${ex.id}', this.value)" />
+        <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="text" class="ex-inline-name-input" placeholder="Variante seduta (es. manubri, presa inversa)" value="${escapeHtml(curVariant)}" onchange="saveSessionExerciseVariant('${ex.id}', this.value)" />
         ${curVariant ? `<button type="button" class="btn-sm" onclick="clearSessionExerciseVariant('${ex.id}')">Originale</button>` : ""}
       </div>
     ` : "";
@@ -1116,7 +1146,7 @@ function renderExercises(prog, readOnly) {
       <div class="ex-session-note-wrap">
         <label class="ex-session-note-label">Nota esercizio${curExNote.trim() ? " • Salvata" : ""}</label>
         ${prevExNote ? `<div class="ex-prev-note-hint">Sett. prec.: ${escapeHtml(prevExNote)}</div>` : ""}
-        <textarea autocomplete="off" class="ex-session-note-input" placeholder="Sensazioni, presa, fermo, fastidi su questo esercizio..." ${readOnly ? "disabled" : ""} oninput="saveSessionExerciseNote('${ex.id}', this.value)" onchange="saveSessionExerciseNote('${ex.id}', this.value)">${escapeHtml(curExNote)}</textarea>
+        <textarea autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" class="ex-session-note-input" placeholder="Sensazioni, presa, fermo, fastidi su questo esercizio..." ${readOnly ? "disabled" : ""} oninput="saveSessionExerciseNote('${ex.id}', this.value)" onchange="saveSessionExerciseNote('${ex.id}', this.value)">${escapeHtml(curExNote)}</textarea>
       </div>
     `;
     container.appendChild(card);
@@ -1719,35 +1749,35 @@ function renderProgramBuilder() {
             <select class="select-dark" onchange="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'muscle', this.value)">
               ${buildMuscleOptionsHtml(ex.muscle)}
             </select>
-            <input type="text" class="input-dark" placeholder="Nome esercizio" autocomplete="off" data-suggest="" data-muscle="${escapeHtml(ex.muscle || "")}" onchange="fillBuilderExercise(${dIdx}, ${eIdx}, this.value)" value="${escapeHtml(ex.name || "")}" oninput="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'name', this.value)" />
+            <input type="text" class="input-dark" placeholder="Nome esercizio" autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-suggest="" data-muscle="${escapeHtml(ex.muscle || "")}" onchange="fillBuilderExercise(${dIdx}, ${eIdx}, this.value)" value="${escapeHtml(ex.name || "")}" oninput="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'name', this.value)" />
           </div>
           <div class="form-row-2">
-            <input autocomplete="off" type="number" id="bSets_${dIdx}_${eIdx}" class="input-dark" placeholder="Serie" min="1" max="15" value="${escapeHtml(String(ex.sets || ""))}" oninput="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'sets', this.value)" />
-            <input autocomplete="off" type="text" id="bReps_${dIdx}_${eIdx}" class="input-dark" placeholder="Ripetizioni (es. 8-12)" value="${escapeHtml(ex.repsTarget || "")}" oninput="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'repsTarget', this.value)" />
-            <input autocomplete="off" type="text" class="input-dark" placeholder="RIR" value="${escapeHtml(ex.rir || "")}" oninput="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'rir', this.value)" />
+            <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="number" id="bSets_${dIdx}_${eIdx}" class="input-dark" placeholder="Serie" min="1" max="15" value="${escapeHtml(String(ex.sets || ""))}" oninput="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'sets', this.value)" />
+            <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="text" id="bReps_${dIdx}_${eIdx}" class="input-dark" placeholder="Ripetizioni (es. 8-12)" value="${escapeHtml(ex.repsTarget || "")}" oninput="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'repsTarget', this.value)" />
+            <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="text" class="input-dark" placeholder="RIR" value="${escapeHtml(ex.rir || "")}" oninput="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'rir', this.value)" />
           </div>
           <div class="set-options">
             <div class="pyramid-box" data-sets="bSets_${dIdx}_${eIdx}" data-reps="bReps_${dIdx}_${eIdx}"></div>
             <div class="restpause-box" data-day="${dIdx}" data-ex="${eIdx}"></div>
           </div>
           <div class="form-row-2" style="align-items:center;">
-            <input autocomplete="off" type="number" class="input-dark" placeholder="Recupero (s)" min="0" step="5" value="${escapeHtml(restVal)}" oninput="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'restSec', this.value)" />
+            <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="number" class="input-dark" placeholder="Recupero (s)" min="0" step="5" value="${escapeHtml(restVal)}" oninput="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'restSec', this.value)" />
             <button type="button" class="btn-sm" onclick="zeroBuilderRest(${dIdx}, ${eIdx})">Rec 0s</button>
           </div>
           <div class="form-row-2">
             <select class="select-dark" onchange="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'method', this.value)">
               ${buildMethodOptionsHtml(ex.method)}
             </select>
-            <input autocomplete="off" type="text" class="input-dark" placeholder="Gruppo (SS1)" value="${escapeHtml(ex.groupTag || "")}" oninput="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'groupTag', this.value)" />
+            <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="text" class="input-dark" placeholder="Gruppo (SS1)" value="${escapeHtml(ex.groupTag || "")}" oninput="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'groupTag', this.value)" />
           </div>
-          <input autocomplete="off" type="text" class="input-dark" placeholder="Note esercizio (opzionale)" value="${escapeHtml(ex.note || "")}" oninput="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'note', this.value)" />
+          <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="text" class="input-dark" placeholder="Note esercizio (opzionale)" value="${escapeHtml(ex.note || "")}" oninput="updateBuilderExerciseField(${dIdx}, ${eIdx}, 'note', this.value)" />
         </div>
       `;
     }).join("");
 
     dayEl.innerHTML = `
       <div class="day-edit-row">
-        <input autocomplete="off" type="text" class="input-dark" placeholder="Nome giorno" value="${escapeHtml(day.name || "")}" oninput="updateBuilderDayName(${dIdx}, this.value)" />
+        <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="text" class="input-dark" placeholder="Nome giorno" value="${escapeHtml(day.name || "")}" oninput="updateBuilderDayName(${dIdx}, this.value)" />
         ${draftProgramBuilder.days.length > 1 ? `<button type="button" class="btn-danger" onclick="removeBuilderDay(${dIdx})">Elimina</button>` : ""}
       </div>
       ${exHtml}

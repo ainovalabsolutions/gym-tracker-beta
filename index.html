@@ -8,11 +8,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Gym Tracker" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="manifest" href="manifest.json?v=1.4.7" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=1.4.7" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=1.4.7" />
+  <link rel="manifest" href="manifest.json?v=1.4.8" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=1.4.8" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=1.4.8" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <link rel="stylesheet" href="style.css?v=1.4.7" />
+  <link rel="stylesheet" href="style.css?v=1.4.8" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -54,8 +54,8 @@
               <button type="button" class="btn-sm" onclick="openWeightHistoryView()">Storico Peso →</button>
             </div>
             <div class="form-row-2" style="align-items:center;">
-              <input autocomplete="off" type="date" id="todayWeightDateInput" class="input-dark" readonly />
-              <input autocomplete="off" type="text" id="todayWeightValInput" inputmode="decimal" class="input-dark" placeholder="Peso oggi (kg)" />
+              <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="date" id="todayWeightDateInput" class="input-dark" readonly />
+              <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="text" id="todayWeightValInput" inputmode="decimal" class="input-dark" placeholder="Peso oggi (kg)" />
               <button type="button" class="btn-primary" style="flex:0 0 auto; width:auto; padding:9px 12px;" onclick="saveTodayWeight()">Salva</button>
             </div>
           </div>
@@ -92,11 +92,11 @@
           <div class="form-row-2">
             <div class="form-group">
               <label class="form-label">Nome / Atleta</label>
-              <input autocomplete="off" type="text" id="profInputName" class="input-dark" placeholder="Nome o iniziale" />
+              <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="text" id="profInputName" class="input-dark" placeholder="Nome o iniziale" />
             </div>
             <div class="form-group">
               <label class="form-label">Peso Attuale (kg)</label>
-              <input autocomplete="off" type="text" id="profInputWeight" inputmode="decimal" class="input-dark" placeholder="Es. 75.0" />
+              <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="text" id="profInputWeight" inputmode="decimal" class="input-dark" placeholder="Es. 75.0" />
             </div>
           </div>
           <div class="form-group">
@@ -106,7 +106,7 @@
           </div>
           <div class="form-group">
             <label class="form-label">Note Personali</label>
-            <input autocomplete="off" type="text" id="profInputNotes" class="input-dark" placeholder="Note opzionali" />
+            <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="text" id="profInputNotes" class="input-dark" placeholder="Note opzionali" />
           </div>
           <button class="btn-success" onclick="saveProfile()">Salva Profilo</button>
         </div>
@@ -139,23 +139,23 @@
         </div>
         <div class="form-group">
           <label class="form-label">Nome Scheda</label>
-          <input autocomplete="off" type="text" id="newPlanName" class="input-dark" placeholder="Es. Blocco Forza 6 Settimane" />
+          <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="text" id="newPlanName" class="input-dark" placeholder="Es. Blocco Forza 6 Settimane" />
         </div>
         <div>
           <div class="form-group">
             <label class="form-label">Giorni (1–14)</label>
-            <input autocomplete="off" type="number" id="newPlanDaysCount" class="input-dark" placeholder="Es. 3" min="1" max="14" />
+            <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="number" id="newPlanDaysCount" class="input-dark" placeholder="Es. 3" min="1" max="14" />
           </div>
         </div>
         <details class="adv"><summary>Altre impostazioni (facoltative)</summary>
 
           <div class="form-group">
             <label class="form-label">Durata (Settimane)</label>
-            <input autocomplete="off" type="number" id="newPlanWeeks" class="input-dark" placeholder="Es. 6" min="1" max="52" />
+            <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="number" id="newPlanWeeks" class="input-dark" placeholder="Es. 6" min="1" max="52" />
           </div>
 <div class="form-group">
           <label class="form-label">Obiettivo del Ciclo</label>
-          <input autocomplete="off" type="text" id="newPlanGoal" class="input-dark" placeholder="Obiettivo (opzionale)" />
+          <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="text" id="newPlanGoal" class="input-dark" placeholder="Obiettivo (opzionale)" />
         </div>
         <div class="form-group">
           <label class="form-label" for="newPlanTimerSound">Suono fine recupero</label>
@@ -228,7 +228,7 @@
           <button type="button" class="btn-sm" onclick="playBeep()">Prova</button>
         </div>
 <label class="form-label" for="defaultRestInput">Recupero predefinito (secondi)</label>
-<input autocomplete="off" type="number" min="0" id="defaultRestInput" class="input-dark" onchange="setDefaultRest(this.value)" />
+<input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="number" min="0" id="defaultRestInput" class="input-dark" onchange="setDefaultRest(this.value)" />
 </div>
 </details>
 <details class="card acc" name="opzioni"><summary>Aspetto</summary>
@@ -272,7 +272,7 @@
 <div class="acc-body">
 <button type="button" class="btn-sm" onclick="reportProblem()">Segnala un problema</button>
 <a class="btn-sm" href="privacy.html" style="text-align:center; text-decoration:none;">Privacy e note legali</a>
-<div class="card-sub">Versione: <span id="appVersionBadge">v1.4.7-test</span></div>
+<div class="card-sub">Versione: <span id="appVersionBadge">v1.4.8-test</span></div>
 </div>
 </details>
 <details class="card acc" name="opzioni"><summary>Zona rischio</summary>
@@ -408,11 +408,11 @@
         <div class="form-row-2">
           <div class="form-group">
             <label class="form-label" for="weightLogDate">Data</label>
-            <input autocomplete="off" type="date" id="weightLogDate" class="input-dark" />
+            <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="date" id="weightLogDate" class="input-dark" />
           </div>
           <div class="form-group">
             <label class="form-label" for="weightLogValue">Peso (kg)</label>
-            <input autocomplete="off" type="text" id="weightLogValue" inputmode="decimal" class="input-dark" placeholder="Es. 75.2" />
+            <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="text" id="weightLogValue" inputmode="decimal" class="input-dark" placeholder="Es. 75.2" />
           </div>
         </div>
         <button class="btn-primary" onclick="addWeightEntry()">Salva Pesata</button>
@@ -464,11 +464,11 @@
         <div class="form-row-2" style="align-items:center;">
           <div class="form-group">
             <label class="form-label">Durata Scheda (Settimane)</label>
-            <input autocomplete="off" type="number" id="editProgramWeeksInput" class="input-dark" min="1" max="52" onchange="updateProgramDuration(this.value)" />
+            <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="number" id="editProgramWeeksInput" class="input-dark" min="1" max="52" onchange="updateProgramDuration(this.value)" />
           </div>
           <div class="form-group">
             <label class="form-label">Nome Scheda</label>
-            <input autocomplete="off" type="text" id="editProgramNameInput" class="input-dark" onchange="updateProgramName(this.value)" />
+            <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="text" id="editProgramNameInput" class="input-dark" onchange="updateProgramName(this.value)" />
           </div>
         </div>
         <div class="form-group">
@@ -513,20 +513,20 @@
             <option value="Full Body">Full Body</option>
             <option value="__manual__">Altro (inserisci manualmente)...</option>
           </select>
-          <input autocomplete="off" type="text" id="exFormMuscleManual" class="input-dark" style="display:none; margin-top:6px;" placeholder="Scrivi distretto muscolare..." />
+          <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="text" id="exFormMuscleManual" class="input-dark" style="display:none; margin-top:6px;" placeholder="Scrivi distretto muscolare..." />
         </div>
         <div class="form-group">
           <label class="form-label">Nome esercizio</label>
-          <input type="text" id="exFormName" data-suggest="exFormMuscleSelect" autocomplete="off" class="input-dark" placeholder="Es. Panca piana bilanciere" />
+          <input type="text" id="exFormName" data-suggest="exFormMuscleSelect" autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" class="input-dark" placeholder="Es. Panca piana bilanciere" />
         </div>
         <div class="form-row-2">
           <div class="form-group">
             <label class="form-label">Serie</label>
-            <input autocomplete="off" type="number" id="exFormSets" class="input-dark" placeholder="Es. 3" min="1" max="15" />
+            <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="number" id="exFormSets" class="input-dark" placeholder="Es. 3" min="1" max="15" />
           </div>
           <div class="form-group">
             <label class="form-label">Ripetizioni</label>
-            <input autocomplete="off" type="text" id="exFormReps" class="input-dark" placeholder="Es. 8-12" />
+            <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="text" id="exFormReps" class="input-dark" placeholder="Es. 8-12" />
           </div>
         </div>
         <div class="set-options">
@@ -536,13 +536,13 @@
         <div class="form-group">
           <label class="form-label">Recupero (secondi)</label>
           <div style="display:flex; gap:8px; align-items:center;">
-            <input autocomplete="off" type="number" id="exFormRest" class="input-dark" placeholder="Es. 90" min="0" step="5" />
+            <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="number" id="exFormRest" class="input-dark" placeholder="Es. 90" min="0" step="5" />
             <button type="button" class="btn-sm" onclick="setExFormRestZero()">Imposta recupero 0s</button>
           </div>
         </div>
         <div class="form-group">
           <label class="form-label">Note esercizio</label>
-          <input autocomplete="off" type="text" id="exFormNote" class="input-dark" placeholder="Note opzionali (es. fermo 1s in basso)" />
+          <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="text" id="exFormNote" class="input-dark" placeholder="Note opzionali (es. fermo 1s in basso)" />
         </div>
         <button type="button" id="exBuilderSubmitBtn" class="btn-success" onclick="saveExFromForm()">Aggiungi esercizio al giorno</button>
       </div>
@@ -563,7 +563,7 @@
           </div>
           <div class="form-group">
             <label class="form-label">Nome esercizio</label>
-            <input type="text" id="qaExName" data-suggest="qaExMuscle" autocomplete="off" class="input-dark" placeholder="Es. Curl manubri alternato" />
+            <input type="text" id="qaExName" data-suggest="qaExMuscle" autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" class="input-dark" placeholder="Es. Curl manubri alternato" />
           </div>
           <div class="form-group">
             <label class="form-label">Distretto muscolare (opzionale)</label>
@@ -586,15 +586,15 @@
           <div class="form-row-2">
             <div class="form-group">
               <label class="form-label">Serie</label>
-              <input autocomplete="off" type="number" id="qaExSets" class="input-dark" placeholder="3" min="1" max="15" value="3" />
+              <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="number" id="qaExSets" class="input-dark" placeholder="3" min="1" max="15" value="3" />
             </div>
             <div class="form-group">
               <label class="form-label">Ripetizioni</label>
-              <input autocomplete="off" type="text" id="qaExReps" class="input-dark" placeholder="Es. 10-12" />
+              <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="text" id="qaExReps" class="input-dark" placeholder="Es. 10-12" />
             </div>
             <div class="form-group">
               <label class="form-label">Rec (s)</label>
-              <input autocomplete="off" type="number" id="qaExRest" class="input-dark" placeholder="90" min="0" step="5" value="90" />
+              <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="number" id="qaExRest" class="input-dark" placeholder="90" min="0" step="5" value="90" />
             </div>
           </div>
           <div class="set-options">
@@ -603,7 +603,7 @@
           </div>
           <div class="form-group">
             <label class="form-label">Nota esercizio (opzionale)</label>
-            <input autocomplete="off" type="text" id="qaExNote" class="input-dark" placeholder="Note opzionali..." />
+            <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="text" id="qaExNote" class="input-dark" placeholder="Note opzionali..." />
           </div>
           <button type="button" class="btn-success" onclick="saveWorkoutQuickAddExercise()">Aggiungi alla seduta</button>
         </div>
@@ -615,7 +615,7 @@
           <label class="form-label" for="sessionNotes">Note Seduta</label>
           <span class="card-sub" style="font-size:11px;"></span>
         </div>
-        <textarea autocomplete="off" id="sessionNotes" class="notes-area" placeholder="Es. Post turno notte, gomito ok, aumentato carico lat..." oninput="saveSessionNote(this.value)"></textarea>
+        <textarea autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" id="sessionNotes" class="notes-area" placeholder="Es. Post turno notte, gomito ok, aumentato carico lat..." oninput="saveSessionNote(this.value)"></textarea>
       </div>
       <button type="button" id="saveWorkoutBtn" class="btn-primary" style="margin-top:14px;" onclick="saveWorkoutSession()">Salva allenamento</button>
     </div>
@@ -634,7 +634,7 @@
   <div class="card">
     <div class="form-group">
       <label class="form-label" for="freeDateInput">Data</label>
-      <input autocomplete="off" type="date" id="freeDateInput" class="input-dark" onchange="onFreeDateChange(this.value)" />
+      <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="date" id="freeDateInput" class="input-dark" onchange="onFreeDateChange(this.value)" />
     </div>
 
     <div id="freeExTabs" class="day-tabs" style="margin-bottom:10px;"></div>
@@ -642,12 +642,12 @@
     <div class="form-group">
       <label class="form-label" for="freeMuscleSelect">Gruppo muscolare</label>
       <select id="freeMuscleSelect" class="select-dark" onchange="onFreeMuscleChange(this.value)"></select>
-      <input autocomplete="off" type="text" id="freeNewMuscleInput" class="input-dark" style="display:none; margin-top:6px;" placeholder="Nome nuovo gruppo..." />
+      <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="text" id="freeNewMuscleInput" class="input-dark" style="display:none; margin-top:6px;" placeholder="Nome nuovo gruppo..." />
     </div>
 
     <div class="form-group">
       <label class="form-label" for="freeExerciseNameInput">Esercizio</label>
-      <input type="text" id="freeExerciseNameInput" autocomplete="off" data-suggest="freeMuscleSelect" class="input-dark" style="margin-top:6px;" placeholder="Cerca o scrivi un esercizio..." oninput="onFreeExerciseNameTyped(this.value)" onchange="loadLastLogIntoCurrentFreeExercise(this.value)" />
+      <input type="text" id="freeExerciseNameInput" autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" data-suggest="freeMuscleSelect" class="input-dark" style="margin-top:6px;" placeholder="Cerca o scrivi un esercizio..." oninput="onFreeExerciseNameTyped(this.value)" onchange="loadLastLogIntoCurrentFreeExercise(this.value)" />
     </div>
 
     <div class="card-header-row" style="margin-bottom:6px;">
@@ -685,15 +685,15 @@
     </div>
   </div>
 
-  <script src="./js/storage.js?v=1.4.7"></script>
-  <script src="./js/charts.js?v=1.4.7"></script>
-  <script src="./js/backup.js?v=1.4.7"></script>
-  <script src="./js/calendar.js?v=1.4.7"></script>
-  <script src="./js/timer.js?v=1.4.7"></script>
-  <script src="./js/pyramid.js?v=1.4.7"></script>
-  <script src="./js/rest-pause.js?v=1.4.7"></script>
-  <script src="./js/free-workout.js?v=1.4.7"></script>
-  <script src="app.js?v=1.4.7"></script>
-  <script src="drive-sync.js?v=1.4.7"></script>
+  <script src="./js/storage.js?v=1.4.8"></script>
+  <script src="./js/charts.js?v=1.4.8"></script>
+  <script src="./js/backup.js?v=1.4.8"></script>
+  <script src="./js/calendar.js?v=1.4.8"></script>
+  <script src="./js/timer.js?v=1.4.8"></script>
+  <script src="./js/pyramid.js?v=1.4.8"></script>
+  <script src="./js/rest-pause.js?v=1.4.8"></script>
+  <script src="./js/free-workout.js?v=1.4.8"></script>
+  <script src="app.js?v=1.4.8"></script>
+  <script src="drive-sync.js?v=1.4.8"></script>
 </body>
 </html>
