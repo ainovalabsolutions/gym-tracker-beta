@@ -1107,12 +1107,12 @@ function renderExercises(prog, readOnly) {
         <div class="set-row ${s.done ? "done" : ""}" id="set-${ex.id}-${i}">
           <div class="set-label">S${i + 1}</div>
           <div class="input-wrap">
-            <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="text" inputmode="decimal" ${disabledAttr} placeholder="${escapeHtml(wPlaceholder)}" value="${escapeHtml(s.weight)}"
+            <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="text" inputmode="text" ${disabledAttr} placeholder="${escapeHtml(wPlaceholder)}" value="${escapeHtml(s.weight)}"
               oninput="updateSetField('${ex.id}', ${i}, 'weight', this.value)" />
             <span class="input-unit">kg</span>
           </div>
           <div class="input-wrap">
-            <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="text" inputmode="numeric" ${disabledAttr} placeholder="${escapeHtml(rPlaceholder)}" value="${escapeHtml(s.reps)}"
+            <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="text" inputmode="text" autocapitalize="characters" ${disabledAttr} placeholder="${escapeHtml(rPlaceholder)}" value="${escapeHtml(s.reps)}"
               oninput="updateSetField('${ex.id}', ${i}, 'reps', this.value)" />
             <span class="input-unit">${escapeHtml(rUnit)}</span>
           </div>

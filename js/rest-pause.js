@@ -102,7 +102,7 @@ function buildRestPauseRow(ex, setIdx, setObj, prevSet, readOnly) {
   const count = Math.max(active ? rp.minis : 0, lastFilled);
   const inputs = Array.from({ length: count }, (_, m) => `
     <span class="rp-plus">+</span>
-    <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="text" inputmode="numeric" class="input-dark" aria-label="Serie ${setIdx + 1}, mini-serie ${m + 1}" ${readOnly ? "disabled" : ""} placeholder="${escapeHtml(prevSet?.mini?.[m] || "rep")}" value="${escapeHtml(logged[m] || "")}" oninput="updateRestPauseMini('${ex.id}', ${setIdx}, ${m}, this.value)" />`).join("");
+    <input autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" type="text" inputmode="text" autocapitalize="characters" class="input-dark" aria-label="Serie ${setIdx + 1}, mini-serie ${m + 1}" ${readOnly ? "disabled" : ""} placeholder="${escapeHtml(prevSet?.mini?.[m] || "rep")}" value="${escapeHtml(logged[m] || "")}" oninput="updateRestPauseMini('${ex.id}', ${setIdx}, ${m}, this.value)" />`).join("");
   return `
     <div class="rp-row${setObj.done ? " done" : ""}">
       ${readOnly ? "" : `<button type="button" class="btn-sm" onclick="startRestPauseTimer(${rp.pause})">Pausa ${rp.pause}s</button>`}
